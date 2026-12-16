@@ -1,5 +1,5 @@
 // ==========================================================
-// ТЕТРАДЬ-ТРЕНАЖЁР v8 · Математика + Русский язык · ПК-версия
+// ТЕТРАДЬ-ТРЕНАЖЁР v9 · Математика + Русский язык · ПК
 // ==========================================================
 
 const randInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
@@ -17,15 +17,17 @@ function isCorrect(input, expected) {
   const s = String(input).trim().replace(',', '.').replace(/\s/g, '');
   if (s === '') return false;
   const num = Number(s);
-  return Number.isFinite(num) && Math.abs(num - expected) < 1e-6;
+  return Number.isFinite(num) && Math.abs(num - expected) < 1e-4;
 }
 
 function formatNumber(n, isDecimal) {
-  return isDecimal ? n.toFixed(1).replace(',', ',') : String(n);
+  if (!isDecimal) return String(n);
+  const rounded = Math.round(n * 100) / 100;
+  return String(rounded).replace('.', ',');
 }
 
 // ==========================================================
-// МАТЕМАТИКА
+// МАТЕМАТИКА · генераторы
 // ==========================================================
 function genAdd(max) {
   const a = randInt(1, max - 1);
@@ -50,17 +52,34 @@ function genDiv(max) {
 function genDecimal() {
   const mkDec = () => randInt(1, 99) + randInt(1, 9) / 10;
   let a = mkDec(), b = mkDec();
-  if (Math.random() < 0.5) return { type: 'math', a, op: '+', b, answer: +(a + b).toFixed(1) };
+  if (Math.random() < 0.5) {
+    return { type: 'math', a, op: '+', b, answer: +(a + b).toFixed(1), isDecimal: true };
+  }
   while (a === b) b = mkDec();
   const big = Math.max(a, b), small = Math.min(a, b);
-  return { type: 'math', a: big, op: '−', b: small, answer: +(big - small).toFixed(1) };
+  return { type: 'math', a: big, op: '−', b: small, answer: +(big - small).toFixed(1), isDecimal: true };
+}
+function genDecimalMulDiv10() {
+  const isMul = Math.random() < 0.5;
+  const mult = Math.random() < 0.5 ? 10 : 100;
+
+  if (isMul) {
+    const base = randInt(1, 99) + randInt(1, 9) / 10;
+    const answer = +(base * mult).toFixed(2);
+    return { type: 'math', a: base, op: '×', b: mult, answer, isDecimal: true };
+  } else {
+    const base = randInt(10, 999) / (Math.random() < 0.5 ? 10 : 100);
+    const roundedBase = +base.toFixed(2);
+    const answer = +(roundedBase / mult).toFixed(3);
+    return { type: 'math', a: roundedBase, op: '÷', b: mult, answer, isDecimal: true };
+  }
 }
 function genMix20() {
   return Math.random() < 0.5 ? genAdd(20) : genSub(20);
 }
 
 // ==========================================================
-// РУССКИЙ ЯЗЫК
+// РУССКИЙ ЯЗЫК · генераторы и пулы
 // ==========================================================
 function makeChoice(prompt, word, options, correctIndex) {
   const correctValue = options[correctIndex];
@@ -430,22 +449,19 @@ const TOPICS_BY_SUBJECT = {
     4: [
       { id: 'add10000', name: 'Сложение до 10 000', icon: '➕', gen: () => genAdd(10000) },
       { id: 'sub10000', name: 'Вычитание до 10 000', icon: '➖', gen: () => genSub(10000) },
-      { id: 'mul100', name: 'Умножение до 10 × 10', icon: '✖️', gen: () => genMul(10) },
-      { id: 'div100', name: 'Деление без остатка', icon: '➗', gen: () => genDiv(10) },
+      { id: 'mul20', name: 'Умножение до 20 × 20', icon: '✖️', gen: () => genMul(20) },
+      { id: 'div20', name: 'Деление без остатка', icon: '➗', gen: () => genDiv(20) },
       { id: 'mix', name: 'Смешанное', icon: '🎲', gen: () => {
         const r = Math.random();
         if (r < 0.3) return genAdd(10000);
         if (r < 0.6) return genSub(10000);
-        if (r < 0.8) return genMul(10);
-        return genDiv(10);
+        if (r < 0.8) return genMul(20);
+        return genDiv(20);
       }},
     ],
     5: [
-      { id: 'add100000', name: 'Сложение до 100 000', icon: '➕', gen: () => genAdd(100000) },
-      { id: 'sub100000', name: 'Вычитание до 100 000', icon: '➖', gen: () => genSub(100000) },
-      { id: 'mul1000', name: 'Умножение до 30 × 30', icon: '✖️', gen: () => genMul(30) },
-      { id: 'div1000', name: 'Деление без остатка', icon: '➗', gen: () => genDiv(30) },
-      { id: 'decimal', name: 'Десятичные дроби', icon: '🔢', gen: () => genDecimal() },
+      { id: 'decimal', name: 'Десятичные дроби (+ и −)', icon: '🔢', gen: () => genDecimal() },
+      { id: 'decimal_md', name: 'Десятичные дроби (× и ÷ на 10, 100)', icon: '🔢', gen: () => genDecimalMulDiv10() },
     ],
   },
   russian: {
@@ -501,12 +517,17 @@ const state = {
 
 const pageInner = document.getElementById('page-inner');
 const pageEl = document.getElementById('page');
+const pageNumberEl = document.getElementById('page-number');
 let animating = false;
 
 function applyPaperStyle() {
   const isRussian = state.subject && state.subject.id === 'russian';
   const showRuled = isRussian && ['grade', 'topics', 'exercise', 'result'].includes(state.view);
   pageEl.classList.toggle('ruled', showRuled);
+}
+
+function setPageNumber(text) {
+  if (pageNumberEl) pageNumberEl.textContent = text;
 }
 
 function goTo(renderFn, direction = 'forward') {
@@ -524,13 +545,12 @@ function goTo(renderFn, direction = 'forward') {
   }, 560);
 }
 
-function navBar(backLabel, backFn, pageLabel) {
+function navBar(backLabel, backFn) {
   const bar = document.createElement('div');
   bar.className = 'nav-bar';
   bar.innerHTML = `
     <button class="nav-btn home-btn" id="nav-home">🏠 На главную</button>
     ${backLabel ? `<button class="nav-btn" id="nav-back">← ${backLabel}</button>` : ''}
-    <span class="page-badge">${pageLabel || ''}</span>
   `;
   bar.querySelector('#nav-home').addEventListener('click', () => goTo(renderCover, 'back'));
   if (backLabel) bar.querySelector('#nav-back').addEventListener('click', () => goTo(backFn, 'back'));
@@ -563,6 +583,7 @@ function generateTasksForTopic(topic) {
 function renderCover() {
   state.view = 'cover';
   applyPaperStyle();
+  setPageNumber('');
   pageInner.classList.add('cover');
   pageInner.innerHTML = `
     <div class="cover-label">
@@ -658,9 +679,10 @@ function coverSvg() {
 function renderSubject() {
   state.view = 'subject';
   applyPaperStyle();
+  setPageNumber('— 1 —');
   pageInner.classList.remove('cover');
   pageInner.innerHTML = '';
-  pageInner.appendChild(navBar(null, null, 'Стр. 1'));
+  pageInner.appendChild(navBar(null, null));
 
   const content = document.createElement('div');
   content.innerHTML = `
@@ -688,9 +710,10 @@ function renderSubject() {
 function renderGrade() {
   state.view = 'grade';
   applyPaperStyle();
+  setPageNumber('— 2 —');
   pageInner.classList.remove('cover');
   pageInner.innerHTML = '';
-  pageInner.appendChild(navBar('К предметам', renderSubject, 'Стр. 2'));
+  pageInner.appendChild(navBar('К предметам', renderSubject));
 
   const content = document.createElement('div');
   content.innerHTML = `
@@ -717,9 +740,10 @@ function renderGrade() {
 function renderTopics() {
   state.view = 'topics';
   applyPaperStyle();
+  setPageNumber('— 3 —');
   pageInner.classList.remove('cover');
   pageInner.innerHTML = '';
-  pageInner.appendChild(navBar('К классам', renderGrade, 'Стр. 3'));
+  pageInner.appendChild(navBar('К классам', renderGrade));
 
   const topics = TOPICS_BY_SUBJECT[state.subject.id][state.grade];
   const content = document.createElement('div');
@@ -758,9 +782,10 @@ function startTopic(topic) {
 function renderExercise() {
   state.view = 'exercise';
   applyPaperStyle();
+  setPageNumber(`— ${state.taskIndex + 4} —`);
   pageInner.classList.remove('cover');
   pageInner.innerHTML = '';
-  pageInner.appendChild(navBar('К темам', renderTopics, `Стр. ${state.taskIndex + 4}`));
+  pageInner.appendChild(navBar('К темам', renderTopics));
 
   const task = state.tasks[state.taskIndex];
 
@@ -775,7 +800,7 @@ function renderExercise() {
   const box = document.createElement('div');
 
   if (task.type === 'math') {
-    const isDec = state.topic.id === 'decimal';
+    const isDec = Boolean(task.isDecimal);
     const aStr = formatNumber(task.a, isDec);
     const bStr = formatNumber(task.b, isDec);
     box.innerHTML = `
@@ -829,7 +854,6 @@ function renderExercise() {
   }
 }
 
-// Управление с клавиатуры для заданий с выбором (клавиши 1–4)
 document.addEventListener('keydown', (e) => {
   if (state.view !== 'exercise' || state.checked) return;
   const task = state.tasks[state.taskIndex];
@@ -848,7 +872,7 @@ function onCheckMath() {
   const checkBtn = document.getElementById('check-btn');
   const qMark = document.getElementById('q-mark');
   const task = state.tasks[state.taskIndex];
-  const isDec = state.topic.id === 'decimal';
+  const isDec = Boolean(task.isDecimal);
 
   if (!input.value.trim()) {
     feedback.textContent = 'Введи ответ 🙂';
@@ -936,9 +960,10 @@ function updateDotsAndNext(ok) {
 function renderResult() {
   state.view = 'result';
   applyPaperStyle();
+  setPageNumber('— 14 —');
   pageInner.classList.remove('cover');
   pageInner.innerHTML = '';
-  pageInner.appendChild(navBar('К темам', renderTopics, 'Итог'));
+  pageInner.appendChild(navBar('К темам', renderTopics));
 
   const total = state.totalTasks;
   const score = state.score;
