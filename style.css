@@ -16,7 +16,7 @@ body {
 }
 
 /* ==========================================
-   БЕЙДЖ ВЕРСИИ
+   БЕЙДЖ ВЕРСИИ (кликабельный — вкл/выкл звук)
    ========================================== */
 .version-badge {
   position: fixed;
@@ -25,6 +25,7 @@ body {
   z-index: 9999;
   background: #ffd23f;
   color: #1b3b5a;
+  font-family: inherit;
   font-weight: 900;
   font-size: 0.85rem;
   padding: 6px 12px;
@@ -32,8 +33,17 @@ body {
   border: 2px solid #fff6c9;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
   letter-spacing: 0.4px;
-  pointer-events: none;
+  cursor: pointer;
   user-select: none;
+  transition: transform 0.15s, box-shadow 0.15s, background 0.15s;
+}
+.version-badge:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
+  background: #ffe066;
+}
+.version-badge:active {
+  transform: translateY(0);
 }
 
 /* ==========================================
