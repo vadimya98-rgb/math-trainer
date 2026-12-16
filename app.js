@@ -1,5 +1,5 @@
 // ==========================================================
-// ТЕТРАДЬ-ТРЕНАЖЁР v5 · Математика + Русский язык
+// ТЕТРАДЬ-ТРЕНАЖЁР v6 · Математика + Русский язык
 // ==========================================================
 
 const randInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
@@ -46,28 +46,17 @@ function genDecimal() {
   const big = Math.max(a, b), small = Math.min(a, b);
   return { type: 'math', a: big, op: '−', b: small, answer: +(big - small).toFixed(1) };
 }
-
-// Смешанное до 20 (1 класс)
 function genMix20() {
   return Math.random() < 0.5 ? genAdd(20) : genSub(20);
 }
 
 // ==========================================================
-// РУССКИЙ ЯЗЫК · генераторы (выбор правильного варианта)
+// РУССКИЙ ЯЗЫК · генераторы
 // ==========================================================
-
-// Универсальный конструктор задания с выбором
 function makeChoice(prompt, word, options, correctIndex) {
-  return {
-    type: 'choice',
-    prompt,               // подсказка/правило
-    word,                 // слово с пропуском (__)
-    options,              // массив вариантов
-    correctIndex,         // индекс правильного
-  };
+  return { type: 'choice', prompt, word, options, correctIndex };
 }
 
-// 1 класс: ЖИ-ШИ
 function genZhiShi() {
   const words = [
     ['ж__знь', 'и', ['и', 'ы']],
@@ -81,7 +70,6 @@ function genZhiShi() {
   return makeChoice('Вставь пропущенную букву', w, opts, opts.indexOf(correct));
 }
 
-// 1 класс: ЧА-ЩА
 function genChaShcha() {
   const words = [
     ['ч__йка', 'а', ['а', 'я']],
@@ -89,13 +77,12 @@ function genChaShcha() {
     ['рощ__', 'а', ['а', 'я']],
     ['свеч__', 'а', ['а', 'я']],
     ['пищ__ть', 'а', ['а', 'я']],
-    ['ч__щ__', 'а', ['а', 'я']],
+    ['ч__ща', 'а', ['а', 'я']],
   ];
   const [w, correct, opts] = words[randInt(0, words.length - 1)];
   return makeChoice('Вставь пропущенную букву', w, opts, opts.indexOf(correct));
 }
 
-// 1 класс: ЧУ-ЩУ
 function genChuShchu() {
   const words = [
     ['ч__до', 'у', ['у', 'ю']],
@@ -109,7 +96,6 @@ function genChuShchu() {
   return makeChoice('Вставь пропущенную букву', w, opts, opts.indexOf(correct));
 }
 
-// 1 класс: мягкий знак
 function genSoftSign() {
   const words = [
     ['кон__', 'ь', ['ь', '']],
@@ -123,7 +109,6 @@ function genSoftSign() {
   return makeChoice('Нужен ли мягкий знак?', w, opts, opts.indexOf(correct));
 }
 
-// 1 класс: заглавная буква
 function genCapital() {
   const words = [
     ['__осква', 'М', ['М', 'м']],
@@ -137,7 +122,6 @@ function genCapital() {
   return makeChoice('Выбери букву', w, opts, opts.indexOf(correct));
 }
 
-// 2 класс: безударные гласные
 function genUnstressed() {
   const words = [
     ['в__да', 'о', ['о', 'а']],
@@ -151,11 +135,10 @@ function genUnstressed() {
   return makeChoice('Проверь безударную гласную', w, opts, opts.indexOf(correct));
 }
 
-// 2 класс: парные согласные
 function genPaired() {
   const words = [
     ['лу__', 'г', ['г', 'к']],
-    ['сне__,', 'г', ['г', 'к']],
+    ['сне__', 'г', ['г', 'к']],
     ['ду__', 'б', ['б', 'п']],
     ['стол__', 'б', ['б', 'п']],
     ['морко__ь', 'в', ['в', 'ф']],
@@ -165,11 +148,10 @@ function genPaired() {
   return makeChoice('Какая буква пропущена?', w, opts, opts.indexOf(correct));
 }
 
-// 2 класс: удвоенные согласные
 function genDouble() {
   const words = [
     ['кла__', 'сс', ['сс', 'с']],
-    ['суб__ота', 'б', ['б', 'бб']],
+    ['суб__ота', 'бб', ['бб', 'б']],
     ['гру__а', 'пп', ['пп', 'п']],
     ['а__ея', 'лл', ['лл', 'л']],
     ['ко__екция', 'лл', ['лл', 'л']],
@@ -179,7 +161,6 @@ function genDouble() {
   return makeChoice('Выбери правильное написание', w, opts, opts.indexOf(correct));
 }
 
-// 2 класс: разделительный ь
 function genSoftSep() {
   const words = [
     ['сем__я', 'ь', ['ь', 'ъ']],
@@ -193,7 +174,6 @@ function genSoftSep() {
   return makeChoice('Какой знак нужен?', w, opts, opts.indexOf(correct));
 }
 
-// 3 класс: состав слова
 function genWordParts() {
   const tasks = [
     ['В каком слове есть приставка?', ['подход', 'стол', 'лес', 'сад'], 0],
@@ -205,7 +185,6 @@ function genWordParts() {
   return makeChoice(p, '', opts, correct);
 }
 
-// 3 класс: части речи
 function genPartsOfSpeech() {
   const tasks = [
     ['Какое слово — существительное?', ['стол', 'бежать', 'красный', 'быстро'], 0],
@@ -217,7 +196,6 @@ function genPartsOfSpeech() {
   return makeChoice(p, '', opts, correct);
 }
 
-// 3 класс: окончания
 function genEndings() {
   const tasks = [
     ['Какое окончание у слова «стол»?', ['нулевое', '-а', '-у', '-ом'], 0],
@@ -229,7 +207,6 @@ function genEndings() {
   return makeChoice(p, '', opts, correct);
 }
 
-// 3 класс: приставки и предлоги
 function genPrefixPretext() {
   const tasks = [
     ['Как пишется: (на)столе?', ['на столе', 'настоле'], 0],
@@ -241,7 +218,6 @@ function genPrefixPretext() {
   return makeChoice(p, '', opts, correct);
 }
 
-// 4 класс: падежи
 function genCases() {
   const tasks = [
     ['Какой падеж у слова «стол» в «вижу стол»?', ['винительный', 'именительный', 'родительный', 'творительный'], 0],
@@ -253,7 +229,6 @@ function genCases() {
   return makeChoice(p, '', opts, correct);
 }
 
-// 4 класс: спряжение глаголов
 function genConjugation() {
   const tasks = [
     ['Какое спряжение у глагола «читать»?', ['I', 'II'], 0],
@@ -265,7 +240,6 @@ function genConjugation() {
   return makeChoice(p, '', opts, correct);
 }
 
-// 4 класс: склонение
 function genDeclension() {
   const tasks = [
     ['Какое склонение у слова «стол»?', ['2-е', '1-е', '3-е'], 0],
@@ -277,7 +251,6 @@ function genDeclension() {
   return makeChoice(p, '', opts, correct);
 }
 
-// 4 класс: глаголы-исключения
 function genExceptions() {
   const tasks = [
     ['Какой глагол — исключение II спряжения?', ['гнать', 'читать', 'писать', 'гулять'], 0],
@@ -288,7 +261,6 @@ function genExceptions() {
   return makeChoice(p, '', opts, correct);
 }
 
-// 5 класс: чередование гласных
 function genAlternation() {
   const words = [
     ['прил__гать', 'а', ['а', 'о']],
@@ -302,7 +274,6 @@ function genAlternation() {
   return makeChoice('Вставь чередующуюся гласную', w, opts, opts.indexOf(correct));
 }
 
-// 5 класс: корни -лаг-/-лож-
 function genLagLozh() {
   const words = [
     ['пол__гать', 'а', ['а', 'о']],
@@ -316,7 +287,6 @@ function genLagLozh() {
   return makeChoice('Вставь букву в корне -лаг-/-лож-', w, opts, opts.indexOf(correct));
 }
 
-// 5 класс: предложения (главные члены)
 function genSentence() {
   const tasks = [
     ['Найди подлежащее: «Мама мыла раму»', ['мама', 'мыла', 'раму', 'мама мыла'], 0],
@@ -328,7 +298,6 @@ function genSentence() {
   return makeChoice(p, '', opts, correct);
 }
 
-// 5 класс: орфограммы в приставках
 function genPrefixOrfo() {
   const words = [
     ['пр__ехать', 'и', ['и', 'е']],
@@ -343,16 +312,13 @@ function genPrefixOrfo() {
 }
 
 // ==========================================================
-// ПРЕДМЕТЫ
+// ПРЕДМЕТЫ И ТЕМЫ
 // ==========================================================
 const SUBJECTS = [
   { id: 'math', name: 'Математика', icon: '📐' },
   { id: 'russian', name: 'Русский язык', icon: '📖' },
 ];
 
-// ==========================================================
-// ТЕМЫ
-// ==========================================================
 const TOPICS_BY_SUBJECT = {
   math: {
     1: [
@@ -462,14 +428,25 @@ const state = {
 };
 
 const pageInner = document.getElementById('page-inner');
+const pageEl = document.getElementById('page');
 let animating = false;
+
+// Включает/выключает разлиновку «в линию» для русского языка
+function applyPaperStyle() {
+  const isRussian = state.subject && state.subject.id === 'russian';
+  const showRuled = isRussian && ['grade', 'topics', 'exercise', 'result'].includes(state.view);
+  pageEl.classList.toggle('ruled', showRuled);
+}
 
 function goTo(renderFn, direction = 'forward') {
   if (animating) return;
   animating = true;
   const cls = direction === 'forward' ? 'turn-fwd' : 'turn-back';
   pageInner.classList.add(cls);
-  setTimeout(() => renderFn(), 250);
+  setTimeout(() => {
+    renderFn();
+    pageInner.scrollTop = 0;
+  }, 250);
   setTimeout(() => {
     pageInner.classList.remove(cls);
     animating = false;
@@ -490,10 +467,12 @@ function navBar(backLabel, backFn, pageLabel) {
 }
 
 // ==========================================================
-// ОБЛОЖКА
+// ЭКРАНЫ
 // ==========================================================
+
 function renderCover() {
   state.view = 'cover';
+  applyPaperStyle();
   pageInner.classList.add('cover');
   pageInner.innerHTML = `
     <div class="cover-label">
@@ -586,11 +565,9 @@ function coverSvg() {
   `;
 }
 
-// ==========================================================
-// ВЫБОР ПРЕДМЕТА
-// ==========================================================
 function renderSubject() {
   state.view = 'subject';
+  applyPaperStyle();
   pageInner.classList.remove('cover');
   pageInner.innerHTML = '';
   pageInner.appendChild(navBar(null, null, 'Стр. 1'));
@@ -618,11 +595,9 @@ function renderSubject() {
   });
 }
 
-// ==========================================================
-// ВЫБОР КЛАССА
-// ==========================================================
 function renderGrade() {
   state.view = 'grade';
+  applyPaperStyle();
   pageInner.classList.remove('cover');
   pageInner.innerHTML = '';
   pageInner.appendChild(navBar('К предметам', renderSubject, 'Стр. 2'));
@@ -649,11 +624,9 @@ function renderGrade() {
   });
 }
 
-// ==========================================================
-// ВЫБОР ТЕМЫ
-// ==========================================================
 function renderTopics() {
   state.view = 'topics';
+  applyPaperStyle();
   pageInner.classList.remove('cover');
   pageInner.innerHTML = '';
   pageInner.appendChild(navBar('К классам', renderGrade, 'Стр. 3'));
@@ -692,11 +665,9 @@ function startTopic(topic) {
   goTo(renderExercise, 'forward');
 }
 
-// ==========================================================
-// ЗАДАНИЕ (универсально: математика + выбор варианта)
-// ==========================================================
 function renderExercise() {
   state.view = 'exercise';
+  applyPaperStyle();
   pageInner.classList.remove('cover');
   pageInner.innerHTML = '';
   pageInner.appendChild(navBar('К темам', renderTopics, `Стр. ${state.taskIndex + 4}`));
@@ -735,7 +706,6 @@ function renderExercise() {
       </div>
     `;
   } else {
-    // choice-задание (русский язык)
     box.innerHTML = `
       <div class="progress-dots">${dots}</div>
       <div class="exercise">
@@ -768,7 +738,6 @@ function renderExercise() {
   }
 }
 
-// ---------- Проверка математики ----------
 function onCheckMath() {
   if (state.checked) return;
   const input = document.getElementById('answer-input');
@@ -807,7 +776,6 @@ function onCheckMath() {
   updateDotsAndNext(ok);
 }
 
-// ---------- Проверка выбора варианта ----------
 function onCheckChoice(selectedIndex) {
   if (state.checked) return;
   const task = state.tasks[state.taskIndex];
@@ -862,11 +830,9 @@ function updateDotsAndNext(ok) {
   nextBtn.focus();
 }
 
-// ==========================================================
-// РЕЗУЛЬТАТ
-// ==========================================================
 function renderResult() {
   state.view = 'result';
+  applyPaperStyle();
   pageInner.classList.remove('cover');
   pageInner.innerHTML = '';
   pageInner.appendChild(navBar('К темам', renderTopics, 'Итог'));
