@@ -3,11 +3,21 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Математика — тренажёр</title>
+  <title>Математика — Книга-тренажёр</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Caveat:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <div id="app"></div>
+  <div class="scene">
+    <div class="book">
+      <div class="book-page">
+        <div class="page-inner" id="page-inner"></div>
+        <div class="page-number" id="page-number"></div>
+      </div>
+    </div>
+  </div>
   <script src="app.js"></script>
 </body>
 </html>
