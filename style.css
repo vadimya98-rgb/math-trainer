@@ -1,33 +1,44 @@
 * { box-sizing: border-box; margin: 0; padding: 0; }
 
+html, body {
+  height: 100%;
+}
+
 body {
   font-family: 'Nunito', system-ui, -apple-system, sans-serif;
   background: #16242b;
-  min-height: 100vh;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 14px;
+  padding: 12px;
   color: #1e2d4a;
-  overflow-x: hidden;
 }
 
+/* ==========================================
+   ФИКСИРОВАННАЯ СЦЕНА / КНИГА
+   ========================================== */
 .stage {
   width: 100%;
-  max-width: 500px;
+  max-width: 480px;
+  height: 100%;
+  max-height: 760px;
   animation: stageIn 0.6s cubic-bezier(0.2, 0.9, 0.3, 1) both;
 }
 
 @keyframes stageIn {
-  from { opacity: 0; transform: translateY(24px) scale(0.96); }
+  from { opacity: 0; transform: translateY(20px) scale(0.97); }
   to   { opacity: 1; transform: translateY(0) scale(1); }
 }
 
-/* ==========================================
-   ОБЛОЖКА ТЕТРАДИ
-   ========================================== */
 .workbook {
   position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
   background:
     radial-gradient(circle at 20% 15%, rgba(255,255,255,0.18) 0%, transparent 40%),
     linear-gradient(160deg, #1eb5ac 0%, #12928b 55%, #0e7d77 100%);
@@ -62,7 +73,7 @@ body {
   border-left: 3px dashed rgba(255, 255, 255, 0.55);
 }
 
-/* Жёлтая закладка сверху справа */
+/* Жёлтая закладка */
 .cover-ribbon {
   position: absolute;
   top: -4px;
@@ -85,7 +96,7 @@ body {
   border-top: 10px solid #e09f00;
 }
 
-/* Жёлтый скотч с горошком сверху слева */
+/* Жёлтый скотч с горошком */
 .cover-tape {
   position: absolute;
   top: 16px;
@@ -104,13 +115,16 @@ body {
 }
 
 /* ==========================================
-   ВНУТРЕННЯЯ СТРАНИЦА (ТЕТРАДЬ)
+   СТРАНИЦА (ФИКСИРОВАННЫЙ РАЗМЕР)
    ========================================== */
 .page {
   position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
   background: #fffdf4;
   border-radius: 12px;
-  min-height: 640px;
   box-shadow:
     inset 0 0 0 2px #d7f0ee,
     inset 6px 0 14px rgba(0,0,0,0.08);
@@ -118,20 +132,7 @@ body {
   z-index: 2;
 }
 
-/* Тетрадная сетка (клетка) */
-.page::before {
-  content: '';
-  position: absolute;
-  top: 0; right: 0; bottom: 0; left: 0;
-  background-image:
-    linear-gradient(rgba(77, 166, 255, 0.14) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(77, 166, 255, 0.14) 1px, transparent 1px);
-  background-size: 24px 24px;
-  pointer-events: none;
-  z-index: 0;
-}
-
-/* Красные поля слева как в тетради */
+/* Красные поля слева */
 .page::after {
   content: '';
   position: absolute;
@@ -141,16 +142,37 @@ body {
   width: 2px;
   background: rgba(255, 99, 99, 0.35);
   pointer-events: none;
-  z-index: 0;
+  z-index: 1;
 }
 
 .page-inner {
   position: relative;
   z-index: 2;
-  padding: 26px 26px 40px 54px;
-  min-height: 640px;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  padding: 24px 22px 30px 46px;
   display: flex;
   flex-direction: column;
+
+  /* По умолчанию — клетка (математика) */
+  background-image:
+    linear-gradient(rgba(77, 166, 255, 0.14) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(77, 166, 255, 0.14) 1px, transparent 1px);
+  background-size: 24px 24px;
+  background-attachment: local;
+}
+.page-inner::-webkit-scrollbar { display: none; }
+
+/* Русский язык — тетрадь в линию */
+.page.ruled .page-inner {
+  background-image:
+    linear-gradient(transparent 31px, rgba(77, 140, 255, 0.34) 32px);
+  background-size: 100% 32px;
+  background-attachment: local;
 }
 
 /* Анимация перелистывания */
@@ -171,22 +193,24 @@ body {
 }
 
 /* ==========================================
-   ОБЛОЖКА (ГЛАВНЫЙ ЭКРАН)
+   ОБЛОЖКА
    ========================================== */
 .page-inner.cover {
   position: absolute;
-  top: 0; right: 0; bottom: 0; left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
   padding: 26px 20px 22px 26px;
   background:
     radial-gradient(circle at 80% 15%, rgba(255,255,255,0.14) 0%, transparent 35%),
     linear-gradient(165deg, #1eb5ac 0%, #149b93 50%, #0f817a 100%);
   z-index: 5;
-  overflow: hidden;
+  overflow-y: auto;
   align-items: center;
   justify-content: space-between;
 }
 
-/* Белая табличка на обложке */
 .cover-label {
   width: 100%;
   background: #fffdf6;
@@ -235,17 +259,16 @@ body {
 }
 
 .cover-subtitle {
-  font-size: 1.15rem;
+  font-size: 1.1rem;
   font-weight: 800;
   color: #8b2ca0;
   line-height: 1.25;
 }
 
-/* Иллюстрация персонажа и канцелярии */
 .cover-art {
   width: 100%;
   max-width: 340px;
-  height: 310px;
+  height: 300px;
   position: relative;
   margin: 4px auto;
   z-index: 2;
@@ -257,12 +280,11 @@ body {
   filter: drop-shadow(0 8px 12px rgba(0,0,0,0.22));
 }
 
-/* Жёлтая кнопка «Открыть тетрадь» */
 .open-btn {
   width: 92%;
-  max-width: 320px;
-  padding: 15px 24px;
-  font-size: 1.25rem;
+  max-width: 330px;
+  padding: 14px 22px;
+  font-size: 1.18rem;
   font-weight: 900;
   font-family: 'Nunito', sans-serif;
   color: #164b73;
@@ -280,6 +302,7 @@ body {
   align-items: center;
   justify-content: center;
   gap: 10px;
+  white-space: nowrap;
 }
 .open-btn:hover {
   transform: translateY(-2px);
@@ -291,31 +314,33 @@ body {
 }
 
 /* ==========================================
-   ВЕРХНЯЯ ПАНЕЛЬ НАВИГАЦИИ
+   НАВИГАЦИЯ
    ========================================== */
 .nav-bar {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  margin-bottom: 16px;
+  margin-bottom: 14px;
   flex-wrap: wrap;
+  flex-shrink: 0;
 }
 
 .nav-btn {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 8px 14px;
-  border-radius: 12px;
+  gap: 5px;
+  padding: 7px 12px;
+  border-radius: 11px;
   border: 2px solid #cbe7e4;
   background: #f0fbfa;
   color: #0e6b65;
   font-family: inherit;
   font-weight: 800;
-  font-size: 0.92rem;
+  font-size: 0.88rem;
   cursor: pointer;
   transition: all 0.18s;
+  white-space: nowrap;
 }
 .nav-btn:hover {
   background: #d5f4f1;
@@ -333,7 +358,7 @@ body {
 .page-badge {
   margin-left: auto;
   font-family: 'Bad Script', cursive;
-  font-size: 1.1rem;
+  font-size: 1rem;
   color: #6b7f99;
   font-weight: 700;
 }
@@ -342,7 +367,7 @@ body {
    ЗАГОЛОВКИ И СПИСКИ
    ========================================== */
 h1 {
-  font-size: 1.7rem;
+  font-size: 1.65rem;
   font-weight: 900;
   color: #1f4b8f;
   margin-bottom: 4px;
@@ -350,11 +375,10 @@ h1 {
 .subtitle {
   color: #6c7e96;
   font-weight: 700;
-  margin-bottom: 18px;
-  font-size: 1rem;
+  margin-bottom: 16px;
+  font-size: 0.98rem;
 }
 
-/* Сетка классов */
 .grade-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -362,8 +386,8 @@ h1 {
   margin-top: 8px;
 }
 .grade-btn {
-  padding: 20px 10px;
-  font-size: 1.3rem;
+  padding: 18px 10px;
+  font-size: 1.25rem;
   font-weight: 900;
   font-family: inherit;
   border: 3px solid #b8e4e0;
@@ -390,17 +414,16 @@ h1 {
 }
 .grade-btn:hover small { color: #e3fffd; }
 
-/* Список тем / предметов */
 .list-grid {
   display: flex;
   flex-direction: column;
-  gap: 11px;
+  gap: 10px;
   margin-top: 6px;
 }
 .list-btn {
   width: 100%;
-  padding: 15px 16px;
-  font-size: 1.05rem;
+  padding: 14px 14px;
+  font-size: 1.02rem;
   font-weight: 800;
   font-family: inherit;
   border: 3px solid #c9e9e6;
@@ -416,14 +439,14 @@ h1 {
   box-shadow: 0 4px 0 #d9efed;
 }
 .list-btn .icon {
-  font-size: 1.6rem;
-  width: 40px;
-  height: 40px;
+  font-size: 1.5rem;
+  width: 38px;
+  height: 38px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   background: #eefafa;
-  border-radius: 12px;
+  border-radius: 11px;
   flex-shrink: 0;
 }
 .list-btn:hover {
@@ -434,7 +457,7 @@ h1 {
 }
 
 /* ==========================================
-   ЭКРАН ЗАДАНИЯ
+   ЗАДАНИЕ
    ========================================== */
 .progress-dots {
   display: flex;
@@ -442,6 +465,7 @@ h1 {
   flex-wrap: wrap;
   margin: 0 auto 12px;
   justify-content: center;
+  flex-shrink: 0;
 }
 .dot {
   width: 11px;
@@ -455,18 +479,18 @@ h1 {
 .dot.done.wrong { background: #f26b6b; }
 
 .exercise {
-  flex: 1;
+  flex: 1 0 auto;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   text-align: center;
-  padding: 8px 0;
+  padding: 10px 0 14px;
 }
 
 .equation {
   font-family: 'Bad Script', cursive;
-  font-size: 3.6rem;
+  font-size: 3.5rem;
   font-weight: 700;
   color: #1f3c68;
   margin: 10px 0 22px;
@@ -477,7 +501,7 @@ h1 {
   line-height: 1.15;
   flex-wrap: wrap;
 }
-.equation .op { color: #d9348a; font-size: 2.9rem; }
+.equation .op { color: #d9348a; font-size: 2.8rem; }
 .equation .q-mark {
   color: #9ab2cc;
   min-width: 1em;
@@ -487,7 +511,7 @@ h1 {
 
 .answer-input {
   font-family: 'Bad Script', cursive;
-  font-size: 2.5rem;
+  font-size: 2.4rem;
   width: 150px;
   padding: 6px 12px;
   text-align: center;
@@ -508,9 +532,9 @@ h1 {
 .answer-input:disabled { opacity: 1; }
 
 .check-btn {
-  margin-top: 20px;
-  padding: 14px 36px;
-  font-size: 1.15rem;
+  margin-top: 18px;
+  padding: 13px 34px;
+  font-size: 1.1rem;
   font-weight: 900;
   font-family: inherit;
   color: #164b73;
@@ -520,6 +544,7 @@ h1 {
   cursor: pointer;
   box-shadow: 0 5px 0 #d18d00, 0 8px 16px rgba(0,0,0,0.16);
   transition: all 0.15s;
+  white-space: nowrap;
 }
 .check-btn:hover:not(:disabled) {
   transform: translateY(-2px);
@@ -538,8 +563,8 @@ h1 {
 }
 
 .feedback {
-  margin-top: 16px;
-  font-size: 1.35rem;
+  margin-top: 14px;
+  font-size: 1.3rem;
   font-weight: 800;
   font-family: 'Bad Script', cursive;
   min-height: 34px;
@@ -552,73 +577,27 @@ h1 {
   gap: 12px;
   justify-content: center;
   flex-wrap: wrap;
-  margin-top: 12px;
+  margin-top: 10px;
 }
 
 /* ==========================================
-   РЕЗУЛЬТАТ
+   РУССКИЙ ЯЗЫК (ВЫБОР ВАРИАНТА)
    ========================================== */
-.result-screen {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-}
-.result-emoji {
-  font-size: 5.2rem;
-  margin-bottom: 6px;
-  animation: pop 0.6s ease-out;
-}
-@keyframes pop {
-  0% { transform: scale(0) rotate(-160deg); }
-  70% { transform: scale(1.2) rotate(8deg); }
-  100% { transform: scale(1) rotate(0); }
-}
-.result-score {
-  font-family: 'Bad Script', cursive;
-  font-size: 4rem;
-  font-weight: 700;
-  color: #1eb5ac;
-  margin: 8px 0;
-}
-.result-text {
-  font-size: 1.1rem;
-  font-weight: 700;
-  color: #4a607d;
-  margin-bottom: 22px;
-}
-
-/* Мобильная адаптация */
-@media (max-width: 420px) {
-  body { padding: 8px; }
-  .workbook { padding: 10px 10px 10px 26px; border-radius: 18px; }
-  .spine { width: 22px; }
-  .spine::after { left: 8px; }
-  .page-inner { padding: 18px 16px 30px 38px; }
-  .page::after { left: 26px; }
-  .cover-title { font-size: 2rem; }
-  .cover-art { height: 265px; }
-  .equation { font-size: 2.9rem; }
-  .equation .op { font-size: 2.2rem; }
-}
-/* ========== ЗАДАНИЯ С ВЫБОРОМ (РУССКИЙ ЯЗЫК) ========== */
 .word-prompt {
-  font-size: 1.1rem;
+  font-size: 1.05rem;
   font-weight: 700;
   color: #6c7e96;
-  margin-bottom: 14px;
+  margin-bottom: 12px;
   text-align: center;
 }
 
 .word-display {
   font-family: 'Bad Script', cursive;
-  font-size: 3.4rem;
+  font-size: 3.3rem;
   font-weight: 700;
   color: #1f3c68;
   text-align: center;
-  margin: 10px 0 24px;
+  margin: 8px 0 22px;
   line-height: 1.2;
   letter-spacing: 1px;
 }
@@ -633,8 +612,8 @@ h1 {
 }
 
 .choice-btn {
-  padding: 16px 12px;
-  font-size: 1.4rem;
+  padding: 15px 10px;
+  font-size: 1.35rem;
   font-weight: 800;
   font-family: inherit;
   border: 3px solid #b8e4e0;
@@ -654,7 +633,7 @@ h1 {
 }
 .choice-btn:disabled {
   cursor: default;
-  opacity: 0.85;
+  opacity: 0.9;
 }
 .choice-btn.correct {
   background: #e6ffed;
@@ -669,7 +648,76 @@ h1 {
   box-shadow: 0 4px 0 #f26b6b;
 }
 
+/* ==========================================
+   РЕЗУЛЬТАТ
+   ========================================== */
+.result-screen {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 12px 0;
+}
+.result-emoji {
+  font-size: 5rem;
+  margin-bottom: 6px;
+  animation: pop 0.6s ease-out;
+}
+@keyframes pop {
+  0% { transform: scale(0) rotate(-160deg); }
+  70% { transform: scale(1.2) rotate(8deg); }
+  100% { transform: scale(1) rotate(0); }
+}
+.result-score {
+  font-family: 'Bad Script', cursive;
+  font-size: 4rem;
+  font-weight: 700;
+  color: #1eb5ac;
+  margin: 8px 0;
+}
+.result-text {
+  font-size: 1.08rem;
+  font-weight: 700;
+  color: #4a607d;
+  margin-bottom: 20px;
+}
+
+/* ==========================================
+   МОБИЛЬНЫЕ
+   ========================================== */
 @media (max-width: 420px) {
-  .word-display { font-size: 2.6rem; }
-  .choice-btn { font-size: 1.2rem; padding: 14px 8px; }
+  body { padding: 8px; }
+  .stage { max-height: none; }
+  .workbook { padding: 10px 10px 10px 26px; border-radius: 18px; }
+  .spine { width: 22px; }
+  .spine::after { left: 8px; }
+  .page-inner { padding: 16px 12px 24px 32px; }
+  .page::after { left: 22px; }
+
+  .cover-label { padding: 12px 10px 14px; margin-top: 6px; }
+  .cover-title { font-size: 1.85rem; }
+  .cover-subtitle { font-size: 0.98rem; }
+  .cover-art { height: 240px; }
+  .open-btn { font-size: 1.05rem; padding: 12px 18px; width: 96%; }
+
+  .nav-bar { gap: 6px; margin-bottom: 10px; }
+  .nav-btn { padding: 6px 9px; font-size: 0.8rem; border-radius: 10px; }
+  .page-badge { font-size: 0.92rem; }
+
+  h1 { font-size: 1.4rem; }
+  .subtitle { font-size: 0.9rem; margin-bottom: 12px; }
+  .grade-btn { padding: 15px 8px; font-size: 1.15rem; }
+  .list-btn { padding: 12px 12px; font-size: 0.95rem; }
+
+  .equation { font-size: 2.85rem; gap: 8px; }
+  .equation .op { font-size: 2.2rem; }
+  .answer-input { font-size: 2.1rem; width: 130px; }
+  .check-btn { padding: 12px 26px; font-size: 1rem; }
+
+  .word-display { font-size: 2.5rem; margin: 6px 0 16px; }
+  .choice-btn { font-size: 1.15rem; padding: 13px 8px; }
+  .result-score { font-size: 3.4rem; }
+  .result-emoji { font-size: 4.2rem; }
 }
