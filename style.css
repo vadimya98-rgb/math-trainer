@@ -2,351 +2,457 @@
 
 body {
   font-family: 'Nunito', system-ui, -apple-system, sans-serif;
-  background:
-    radial-gradient(ellipse at 20% 20%, rgba(139, 92, 246, 0.25) 0%, transparent 60%),
-    radial-gradient(ellipse at 80% 80%, rgba(236, 72, 153, 0.2) 0%, transparent 60%),
-    linear-gradient(135deg, #1a1625 0%, #2d1b4e 100%);
+  background: #16242b;
   min-height: 100vh;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 24px 16px;
+  padding: 14px;
+  color: #1e2d4a;
   overflow-x: hidden;
-  color: #2d1b4e;
 }
 
-.scene {
+.stage {
   width: 100%;
-  max-width: 720px;
-  animation: sceneAppear 0.9s cubic-bezier(0.2, 0.9, 0.3, 1) both;
+  max-width: 500px;
+  animation: stageIn 0.6s cubic-bezier(0.2, 0.9, 0.3, 1) both;
 }
 
-@keyframes sceneAppear {
-  from { opacity: 0; transform: translateY(40px) scale(0.94); }
+@keyframes stageIn {
+  from { opacity: 0; transform: translateY(24px) scale(0.96); }
   to   { opacity: 1; transform: translateY(0) scale(1); }
 }
 
-/* ========== КНИГА ========== */
-.book {
+/* ==========================================
+   ОБЛОЖКА ТЕТРАДИ
+   ========================================== */
+.workbook {
   position: relative;
-  background: linear-gradient(135deg, #4a2b6b 0%, #6d3b9e 100%);
-  border-radius: 14px;
-  padding: 14px;
+  background:
+    radial-gradient(circle at 20% 15%, rgba(255,255,255,0.18) 0%, transparent 40%),
+    linear-gradient(160deg, #1eb5ac 0%, #12928b 55%, #0e7d77 100%);
+  border-radius: 22px;
+  padding: 14px 14px 14px 34px;
   box-shadow:
-    0 40px 80px rgba(0, 0, 0, 0.55),
-    0 15px 30px rgba(0, 0, 0, 0.35),
-    0 0 80px rgba(139, 92, 246, 0.35),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.15),
-    inset 0 2px 4px rgba(255, 255, 255, 0.1);
+    0 30px 60px rgba(0, 0, 0, 0.55),
+    0 10px 20px rgba(0, 0, 0, 0.35),
+    inset 0 2px 3px rgba(255, 255, 255, 0.35),
+    inset 0 -3px 6px rgba(0, 0, 0, 0.25);
+  border: 3px solid #0b615c;
 }
 
-/* Корешок книги */
-.book::before {
-  content: '';
+/* Корешок с прошивкой */
+.spine {
   position: absolute;
   left: 0;
   top: 0;
   bottom: 0;
-  width: 26px;
-  background: linear-gradient(90deg,
-    rgba(0, 0, 0, 0.45) 0%,
-    rgba(0, 0, 0, 0.15) 55%,
-    transparent 100%);
-  border-radius: 14px 0 0 14px;
-  z-index: 10;
-  pointer-events: none;
-}
-
-/* ========== СТРАНИЦА ========== */
-.book-page {
-  position: relative;
-  background: #fdfbf5;
-  border-radius: 8px;
-  min-height: 600px;
-  box-shadow:
-    inset 0 0 0 1px rgba(139, 92, 246, 0.15),
-    inset 0 0 80px rgba(139, 92, 246, 0.06);
-  overflow: hidden;
-}
-
-/* Бумага «в линейку» */
-.book-page::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background:
-    repeating-linear-gradient(
-      transparent 0,
-      transparent 39px,
-      rgba(139, 92, 246, 0.1) 39px,
-      rgba(139, 92, 246, 0.1) 40px
-    ),
-    radial-gradient(circle at 15% 85%, rgba(139, 92, 246, 0.05) 0%, transparent 40%);
-  pointer-events: none;
-  z-index: 1;
-  opacity: 0.7;
-}
-
-/* Загиб уголка */
-.book-page::after {
-  content: '';
-  position: absolute;
-  bottom: 0;
-  right: 0;
-  width: 80px;
-  height: 80px;
-  background: linear-gradient(135deg,
-    transparent 49%,
-    rgba(0, 0, 0, 0.04) 50%,
-    rgba(0, 0, 0, 0.09) 100%);
-  border-radius: 0 0 8px 0;
-  box-shadow: -4px -4px 8px -4px rgba(0, 0, 0, 0.1);
+  width: 30px;
+  background: linear-gradient(90deg, #0a5a56 0%, #12827c 55%, #1fa39c 100%);
+  border-radius: 19px 0 0 19px;
+  box-shadow: inset -4px 0 8px rgba(0,0,0,0.35), 2px 0 4px rgba(0,0,0,0.2);
   z-index: 5;
-  pointer-events: none;
+}
+.spine::after {
+  content: '';
+  position: absolute;
+  left: 11px;
+  top: 14px;
+  bottom: 14px;
+  border-left: 3px dashed rgba(255, 255, 255, 0.55);
 }
 
-/* ========== СОДЕРЖИМОЕ СТРАНИЦЫ ========== */
+/* Жёлтая закладка сверху справа */
+.cover-ribbon {
+  position: absolute;
+  top: -4px;
+  right: 26px;
+  width: 34px;
+  height: 48px;
+  background: linear-gradient(180deg, #ffd23f 0%, #ffb703 100%);
+  border-radius: 4px 4px 8px 8px;
+  box-shadow: 0 4px 8px rgba(0,0,0,0.25);
+  z-index: 8;
+  transform: rotate(6deg);
+}
+.cover-ribbon::after {
+  content: '';
+  position: absolute;
+  bottom: -8px;
+  left: 0;
+  border-left: 17px solid transparent;
+  border-right: 17px solid transparent;
+  border-top: 10px solid #e09f00;
+}
+
+/* Жёлтый скотч с горошком сверху слева */
+.cover-tape {
+  position: absolute;
+  top: 16px;
+  left: 12px;
+  width: 110px;
+  height: 28px;
+  background:
+    radial-gradient(circle, #fff 2.5px, transparent 3px) 0 0 / 12px 12px,
+    #ffd23f;
+  transform: rotate(-28deg);
+  z-index: 9;
+  box-shadow: 0 3px 6px rgba(0,0,0,0.22);
+  border-left: 2px dashed rgba(0,0,0,0.12);
+  border-right: 2px dashed rgba(0,0,0,0.12);
+  opacity: 0.95;
+}
+
+/* ==========================================
+   ВНУТРЕННЯЯ СТРАНИЦА (ТЕТРАДЬ)
+   ========================================== */
+.page {
+  position: relative;
+  background: #fffdf4;
+  border-radius: 12px;
+  min-height: 640px;
+  box-shadow:
+    inset 0 0 0 2px #d7f0ee,
+    inset 6px 0 14px rgba(0,0,0,0.08);
+  overflow: hidden;
+  z-index: 2;
+}
+
+/* Тетрадная сетка (клетка) */
+.page::before {
+  content: '';
+  position: absolute;
+  top: 0; right: 0; bottom: 0; left: 0;
+  background-image:
+    linear-gradient(rgba(77, 166, 255, 0.14) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(77, 166, 255, 0.14) 1px, transparent 1px);
+  background-size: 24px 24px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Красные поля слева как в тетради */
+.page::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 38px;
+  width: 2px;
+  background: rgba(255, 99, 99, 0.35);
+  pointer-events: none;
+  z-index: 0;
+}
+
 .page-inner {
   position: relative;
   z-index: 2;
-  padding: 56px 56px 64px 56px;
+  padding: 26px 26px 40px 54px;
+  min-height: 640px;
   display: flex;
   flex-direction: column;
-  min-height: 600px;
 }
 
-.page-inner.turning-forward {
-  animation: turnForward 0.7s cubic-bezier(0.4, 0, 0.2, 1);
-}
-.page-inner.turning-back {
-  animation: turnBack 0.7s cubic-bezier(0.4, 0, 0.2, 1);
-}
+/* Анимация перелистывания */
+.page-inner.turn-fwd { animation: turnFwd 0.55s cubic-bezier(0.4, 0, 0.2, 1); }
+.page-inner.turn-back { animation: turnBack 0.55s cubic-bezier(0.4, 0, 0.2, 1); }
 
-@keyframes turnForward {
-  0%     { transform: translateX(0) scale(1);        opacity: 1; }
-  35%    { transform: translateX(-80px) scale(0.95); opacity: 0; }
-  35.01% { transform: translateX(80px)  scale(0.95); opacity: 0; }
-  100%   { transform: translateX(0) scale(1);        opacity: 1; }
+@keyframes turnFwd {
+  0% { opacity: 1; transform: translateX(0) scale(1); }
+  45% { opacity: 0; transform: translateX(-40px) scale(0.96); }
+  46% { opacity: 0; transform: translateX(40px) scale(0.96); }
+  100% { opacity: 1; transform: translateX(0) scale(1); }
 }
-
 @keyframes turnBack {
-  0%     { transform: translateX(0) scale(1);        opacity: 1; }
-  35%    { transform: translateX(80px)  scale(0.95); opacity: 0; }
-  35.01% { transform: translateX(-80px) scale(0.95); opacity: 0; }
-  100%   { transform: translateX(0) scale(1);        opacity: 1; }
+  0% { opacity: 1; transform: translateX(0) scale(1); }
+  45% { opacity: 0; transform: translateX(40px) scale(0.96); }
+  46% { opacity: 0; transform: translateX(-40px) scale(0.96); }
+  100% { opacity: 1; transform: translateX(0) scale(1); }
 }
 
-.page-number {
-  position: absolute;
-  bottom: 20px;
-  right: 30px;
-  font-family: 'Caveat', cursive;
-  font-size: 1.5rem;
-  color: #9d8ab8;
-  z-index: 3;
-  pointer-events: none;
-}
-
-/* ========== ОБЛОЖКА ========== */
+/* ==========================================
+   ОБЛОЖКА (ГЛАВНЫЙ ЭКРАН)
+   ========================================== */
 .page-inner.cover {
   position: absolute;
-  inset: 0;
+  top: 0; right: 0; bottom: 0; left: 0;
+  padding: 26px 20px 22px 26px;
   background:
-    radial-gradient(circle at 25% 25%, rgba(255, 255, 255, 0.12) 0%, transparent 45%),
-    radial-gradient(circle at 75% 75%, rgba(255, 255, 255, 0.08) 0%, transparent 45%),
-    linear-gradient(135deg, #4a2b6b 0%, #6d3b9e 40%, #8b5cf6 100%);
-  color: #fff;
+    radial-gradient(circle at 80% 15%, rgba(255,255,255,0.14) 0%, transparent 35%),
+    linear-gradient(165deg, #1eb5ac 0%, #149b93 50%, #0f817a 100%);
+  z-index: 5;
+  overflow: hidden;
   align-items: center;
-  justify-content: center;
+  justify-content: space-between;
+}
+
+/* Белая табличка на обложке */
+.cover-label {
+  width: 100%;
+  background: #fffdf6;
+  border: 3px solid #2f6db5;
+  border-radius: 16px;
+  padding: 16px 14px 18px;
   text-align: center;
-  padding: 40px;
+  box-shadow:
+    0 8px 20px rgba(0, 0, 0, 0.22),
+    inset 0 0 0 4px #fffdf6,
+    inset 0 0 0 6px #79b4e8;
+  position: relative;
   z-index: 3;
+  margin-top: 10px;
 }
 
-.page-inner.cover::before {
-  content: '';
-  position: absolute;
-  inset: 20px;
-  border: 2px solid rgba(255, 255, 255, 0.2);
-  border-radius: 12px;
-  pointer-events: none;
-}
-
-.cover-emoji {
-  font-size: 6rem;
-  margin-bottom: 20px;
-  animation: floatEmoji 3.5s ease-in-out infinite;
-  filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.3));
-}
-
-@keyframes floatEmoji {
-  0%, 100% { transform: translateY(0) rotate(-6deg); }
-  50%      { transform: translateY(-14px) rotate(6deg); }
+.cover-grade {
+  display: inline-block;
+  background: #ffe169;
+  color: #1a5c56;
+  font-family: 'Bad Script', cursive;
+  font-weight: 700;
+  font-size: 1.05rem;
+  padding: 1px 16px 3px;
+  border-radius: 6px;
+  transform: rotate(-1.5deg);
+  margin-bottom: 6px;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.12);
 }
 
 .cover-title {
-  font-size: 3.5rem;
-  font-weight: 800;
-  letter-spacing: 4px;
-  text-shadow: 0 4px 20px rgba(0, 0, 0, 0.35), 0 2px 4px rgba(0, 0, 0, 0.4);
-  margin-bottom: 8px;
+  font-size: 2.35rem;
+  font-weight: 900;
+  color: #1f55a8;
+  letter-spacing: 0.5px;
+  line-height: 1.05;
+  text-shadow: 0 2px 0 rgba(31,85,168,0.12);
+}
+
+.cover-divider {
+  height: 4px;
+  width: 78%;
+  margin: 8px auto 10px;
+  background: linear-gradient(90deg, transparent, #f5b82e, transparent);
+  border-radius: 4px;
 }
 
 .cover-subtitle {
-  font-family: 'Caveat', cursive;
-  font-size: 2rem;
-  opacity: 0.9;
-  margin-bottom: 40px;
-  letter-spacing: 1px;
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: #8b2ca0;
+  line-height: 1.25;
 }
 
+/* Иллюстрация персонажа и канцелярии */
+.cover-art {
+  width: 100%;
+  max-width: 340px;
+  height: 310px;
+  position: relative;
+  margin: 4px auto;
+  z-index: 2;
+}
+.cover-art svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  filter: drop-shadow(0 8px 12px rgba(0,0,0,0.22));
+}
+
+/* Жёлтая кнопка «Открыть тетрадь» */
 .open-btn {
-  padding: 16px 52px;
-  font-size: 1.2rem;
-  font-weight: 700;
-  border: 2px solid rgba(255, 255, 255, 0.5);
-  border-radius: 14px;
-  background: rgba(255, 255, 255, 0.18);
-  backdrop-filter: blur(10px);
-  color: #fff;
+  width: 92%;
+  max-width: 320px;
+  padding: 15px 24px;
+  font-size: 1.25rem;
+  font-weight: 900;
+  font-family: 'Nunito', sans-serif;
+  color: #164b73;
+  background: linear-gradient(180deg, #ffe259 0%, #ffc42e 100%);
+  border: 3px solid #fff3b0;
+  border-radius: 999px;
   cursor: pointer;
-  transition: all 0.25s;
-  font-family: inherit;
-  letter-spacing: 1px;
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+  box-shadow:
+    0 7px 0 #d18d00,
+    0 12px 20px rgba(0, 0, 0, 0.28);
+  transition: all 0.15s ease;
+  z-index: 4;
+  margin-bottom: 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
 }
 .open-btn:hover {
-  background: rgba(255, 255, 255, 0.3);
-  transform: translateY(-3px);
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+  transform: translateY(-2px);
+  box-shadow: 0 9px 0 #d18d00, 0 16px 24px rgba(0,0,0,0.32);
+}
+.open-btn:active {
+  transform: translateY(4px);
+  box-shadow: 0 3px 0 #d18d00, 0 6px 12px rgba(0,0,0,0.25);
 }
 
-/* ========== ТИПОГРАФИКА СТРАНИЦ ========== */
-h1 {
-  font-size: 2rem;
-  font-weight: 800;
-  color: #2d1b4e;
-  margin-bottom: 8px;
-}
-.subtitle {
-  color: #7a6a95;
-  margin-bottom: 28px;
-  font-size: 1.1rem;
-}
-
-/* ========== ВЫБОР КЛАССА ========== */
-.grade-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
-  gap: 14px;
-  margin-top: 10px;
-}
-.grade-btn {
-  padding: 26px 12px;
-  font-size: 1.35rem;
-  font-weight: 800;
-  border: 2px solid #e5d8f5;
-  border-radius: 16px;
-  background: #faf5ff;
-  color: #4a2b6b;
-  cursor: pointer;
-  transition: all 0.25s;
-  font-family: inherit;
-  line-height: 1.15;
-}
-.grade-btn small {
-  display: block;
-  font-size: 0.65em;
-  font-weight: 600;
-  opacity: 0.7;
-}
-.grade-btn:hover {
-  background: linear-gradient(135deg, #8b5cf6, #d946ef);
-  color: #fff;
-  border-color: transparent;
-  transform: translateY(-4px) scale(1.03);
-  box-shadow: 0 12px 24px rgba(139, 92, 246, 0.4);
-}
-.grade-btn:hover small { opacity: 0.9; }
-
-/* ========== СПИСКИ ПРЕДМЕТОВ / ТЕМ ========== */
-.list-grid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 12px;
-}
-.list-btn {
-  padding: 20px 24px;
-  font-size: 1.1rem;
-  font-weight: 700;
-  border: 2px solid #e5d8f5;
-  border-radius: 14px;
-  background: #faf5ff;
-  color: #4a2b6b;
-  cursor: pointer;
-  transition: all 0.25s;
-  text-align: left;
-  font-family: inherit;
+/* ==========================================
+   ВЕРХНЯЯ ПАНЕЛЬ НАВИГАЦИИ
+   ========================================== */
+.nav-bar {
   display: flex;
   align-items: center;
-  gap: 14px;
-}
-.list-btn .icon { font-size: 1.7rem; }
-.list-btn:hover {
-  background: linear-gradient(135deg, #faf5ff, #f0e6ff);
-  border-color: #8b5cf6;
-  transform: translateX(6px);
-  box-shadow: 0 8px 20px rgba(139, 92, 246, 0.2);
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
 }
 
-/* ========== КНОПКА НАЗАД ========== */
-.back-btn {
+.nav-btn {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 8px 16px;
-  background: #f5f0ff;
-  border: none;
-  border-radius: 10px;
-  font-size: 0.95rem;
-  font-weight: 600;
-  cursor: pointer;
-  color: #6d3b9e;
-  transition: all 0.15s;
+  padding: 8px 14px;
+  border-radius: 12px;
+  border: 2px solid #cbe7e4;
+  background: #f0fbfa;
+  color: #0e6b65;
   font-family: inherit;
-  align-self: flex-start;
-  margin-bottom: 20px;
+  font-weight: 800;
+  font-size: 0.92rem;
+  cursor: pointer;
+  transition: all 0.18s;
 }
-.back-btn:hover { background: #e5d8f5; }
+.nav-btn:hover {
+  background: #d5f4f1;
+  transform: translateY(-2px);
+}
+.nav-btn.home-btn {
+  background: #fff5cc;
+  border-color: #ffd24d;
+  color: #7a5200;
+}
+.nav-btn.home-btn:hover {
+  background: #ffe89e;
+}
 
-/* ========== ЗАДАНИЕ ========== */
-.progress {
+.page-badge {
+  margin-left: auto;
+  font-family: 'Bad Script', cursive;
+  font-size: 1.1rem;
+  color: #6b7f99;
+  font-weight: 700;
+}
+
+/* ==========================================
+   ЗАГОЛОВКИ И СПИСКИ
+   ========================================== */
+h1 {
+  font-size: 1.7rem;
+  font-weight: 900;
+  color: #1f4b8f;
+  margin-bottom: 4px;
+}
+.subtitle {
+  color: #6c7e96;
+  font-weight: 700;
+  margin-bottom: 18px;
+  font-size: 1rem;
+}
+
+/* Сетка классов */
+.grade-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  margin-top: 8px;
+}
+.grade-btn {
+  padding: 20px 10px;
+  font-size: 1.3rem;
+  font-weight: 900;
+  font-family: inherit;
+  border: 3px solid #b8e4e0;
+  border-radius: 18px;
+  background: #ffffff;
+  color: #146b65;
+  cursor: pointer;
+  transition: all 0.2s;
+  box-shadow: 0 4px 0 #ccebe8;
+  line-height: 1.1;
+}
+.grade-btn small {
+  display: block;
+  font-size: 0.62em;
+  font-weight: 700;
+  color: #6b8f8c;
+}
+.grade-btn:hover {
+  background: #1eb5ac;
+  border-color: #12928b;
+  color: #fff;
+  transform: translateY(-3px);
+  box-shadow: 0 7px 0 #0e7d77;
+}
+.grade-btn:hover small { color: #e3fffd; }
+
+/* Список тем / предметов */
+.list-grid {
   display: flex;
-  justify-content: space-between;
+  flex-direction: column;
+  gap: 11px;
+  margin-top: 6px;
+}
+.list-btn {
+  width: 100%;
+  padding: 15px 16px;
+  font-size: 1.05rem;
+  font-weight: 800;
+  font-family: inherit;
+  border: 3px solid #c9e9e6;
+  border-radius: 16px;
+  background: #ffffff;
+  color: #1e3a5f;
+  cursor: pointer;
+  transition: all 0.18s;
+  display: flex;
   align-items: center;
   gap: 12px;
-  margin-bottom: 20px;
-  font-size: 0.95rem;
-  color: #7a6a95;
-  flex-wrap: wrap;
+  text-align: left;
+  box-shadow: 0 4px 0 #d9efed;
 }
-.progress .back-btn { margin-bottom: 0; }
+.list-btn .icon {
+  font-size: 1.6rem;
+  width: 40px;
+  height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #eefafa;
+  border-radius: 12px;
+  flex-shrink: 0;
+}
+.list-btn:hover {
+  border-color: #1eb5ac;
+  background: #f2fdfc;
+  transform: translateX(4px);
+  box-shadow: 0 5px 0 #b8e4e0;
+}
 
+/* ==========================================
+   ЭКРАН ЗАДАНИЯ
+   ========================================== */
 .progress-dots {
   display: flex;
   gap: 6px;
   flex-wrap: wrap;
+  margin: 0 auto 12px;
+  justify-content: center;
 }
 .dot {
-  width: 10px;
-  height: 10px;
+  width: 11px;
+  height: 11px;
   border-radius: 50%;
-  background: #e5d8f5;
-  transition: all 0.35s;
+  background: #d7e6e5;
+  transition: all 0.3s;
 }
-.dot.active { background: #8b5cf6; transform: scale(1.4); }
-.dot.done   { background: #48bb78; }
-.dot.done.wrong { background: #f56565; }
+.dot.active { background: #1eb5ac; transform: scale(1.35); }
+.dot.done   { background: #3ec96b; }
+.dot.done.wrong { background: #f26b6b; }
 
 .exercise {
   flex: 1;
@@ -355,96 +461,103 @@ h1 {
   align-items: center;
   justify-content: center;
   text-align: center;
-  padding: 16px 0;
+  padding: 8px 0;
 }
 
 .equation {
-  font-family: 'Caveat', cursive;
-  font-size: 4.5rem;
-  font-weight: 600;
-  color: #2d1b4e;
-  margin: 20px 0 30px;
-  line-height: 1.2;
+  font-family: 'Bad Script', cursive;
+  font-size: 3.6rem;
+  font-weight: 700;
+  color: #1f3c68;
+  margin: 10px 0 22px;
   display: flex;
   align-items: center;
-  gap: 12px;
   justify-content: center;
+  gap: 10px;
+  line-height: 1.15;
+  flex-wrap: wrap;
 }
-.equation .num { color: #4a2b6b; }
-.equation .op  { color: #d946ef; font-size: 3.5rem; }
+.equation .op { color: #d9348a; font-size: 2.9rem; }
 .equation .q-mark {
-  color: #b8a8d0;
+  color: #9ab2cc;
+  min-width: 1em;
   transition: color 0.3s;
-  min-width: 1.2em;
 }
-.equation .q-mark.revealed { color: #2d1b4e; }
+.equation .q-mark.revealed { color: #1f3c68; }
 
 .answer-input {
-  font-family: 'Caveat', cursive;
-  font-size: 3rem;
-  width: 180px;
-  padding: 8px 16px;
+  font-family: 'Bad Script', cursive;
+  font-size: 2.5rem;
+  width: 150px;
+  padding: 6px 12px;
   text-align: center;
-  border: 3px solid #e5d8f5;
+  border: 3px solid #a8d8d4;
   border-radius: 16px;
   font-weight: 700;
-  color: #2d1b4e;
-  outline: none;
-  transition: all 0.25s;
+  color: #1f3c68;
   background: #fff;
+  outline: none;
+  transition: all 0.2s;
 }
 .answer-input:focus {
-  border-color: #8b5cf6;
-  box-shadow: 0 0 0 4px rgba(139, 92, 246, 0.15);
+  border-color: #1eb5ac;
+  box-shadow: 0 0 0 4px rgba(30, 181, 172, 0.2);
 }
-.answer-input.correct { border-color: #48bb78; background: #f0fff4; color: #22543d; }
-.answer-input.wrong   { border-color: #f56565; background: #fff5f5; color: #742a2a; }
-.answer-input:disabled { opacity: 1; cursor: default; }
+.answer-input.correct { border-color: #3ec96b; background: #f0fff4; color: #1c7a3d; }
+.answer-input.wrong   { border-color: #f26b6b; background: #fff3f3; color: #9b2525; }
+.answer-input:disabled { opacity: 1; }
 
 .check-btn {
-  margin-top: 24px;
-  padding: 16px 44px;
+  margin-top: 20px;
+  padding: 14px 36px;
   font-size: 1.15rem;
-  font-weight: 800;
-  border: none;
-  border-radius: 14px;
-  background: linear-gradient(135deg, #8b5cf6, #d946ef);
-  color: #fff;
-  cursor: pointer;
-  transition: all 0.25s;
+  font-weight: 900;
   font-family: inherit;
-  letter-spacing: 0.5px;
-  box-shadow: 0 6px 20px rgba(139, 92, 246, 0.4);
+  color: #164b73;
+  background: linear-gradient(180deg, #ffe259 0%, #ffc42e 100%);
+  border: 3px solid #fff3b0;
+  border-radius: 999px;
+  cursor: pointer;
+  box-shadow: 0 5px 0 #d18d00, 0 8px 16px rgba(0,0,0,0.16);
+  transition: all 0.15s;
 }
 .check-btn:hover:not(:disabled) {
-  transform: translateY(-3px);
-  box-shadow: 0 10px 30px rgba(139, 92, 246, 0.5);
+  transform: translateY(-2px);
+  box-shadow: 0 7px 0 #d18d00, 0 12px 20px rgba(0,0,0,0.2);
+}
+.check-btn:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: 0 2px 0 #d18d00;
 }
 .check-btn:disabled {
-  background: #cbd5e0;
+  background: #d7dfe6;
+  border-color: #e7edf2;
+  box-shadow: 0 4px 0 #b4c0ca;
+  color: #7a8a99;
   cursor: not-allowed;
-  box-shadow: none;
 }
 
 .feedback {
-  margin-top: 20px;
-  font-size: 1.3rem;
-  font-weight: 700;
-  min-height: 36px;
-  font-family: 'Caveat', cursive;
+  margin-top: 16px;
+  font-size: 1.35rem;
+  font-weight: 800;
+  font-family: 'Bad Script', cursive;
+  min-height: 34px;
 }
-.feedback.correct { color: #38a169; }
-.feedback.wrong   { color: #e53e3e; }
+.feedback.correct { color: #22994c; }
+.feedback.wrong   { color: #d63030; }
 
 .actions {
   display: flex;
   gap: 12px;
   justify-content: center;
-  margin-top: 16px;
   flex-wrap: wrap;
+  margin-top: 12px;
 }
 
-/* ========== РЕЗУЛЬТАТ ========== */
+/* ==========================================
+   РЕЗУЛЬТАТ
+   ========================================== */
 .result-screen {
   flex: 1;
   display: flex;
@@ -454,47 +567,39 @@ h1 {
   text-align: center;
 }
 .result-emoji {
-  font-size: 6rem;
-  margin-bottom: 8px;
-  animation: celebrate 0.8s ease-out;
+  font-size: 5.2rem;
+  margin-bottom: 6px;
+  animation: pop 0.6s ease-out;
 }
-@keyframes celebrate {
-  0%   { transform: scale(0) rotate(-180deg); }
-  70%  { transform: scale(1.25) rotate(10deg); }
+@keyframes pop {
+  0% { transform: scale(0) rotate(-160deg); }
+  70% { transform: scale(1.2) rotate(8deg); }
   100% { transform: scale(1) rotate(0); }
 }
 .result-score {
-  font-family: 'Caveat', cursive;
-  font-size: 5rem;
+  font-family: 'Bad Script', cursive;
+  font-size: 4rem;
   font-weight: 700;
-  background: linear-gradient(135deg, #8b5cf6, #d946ef);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  margin: 12px 0;
+  color: #1eb5ac;
+  margin: 8px 0;
 }
 .result-text {
-  font-size: 1.2rem;
-  color: #4a2b6b;
-  margin-bottom: 28px;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: #4a607d;
+  margin-bottom: 22px;
 }
 
-/* ========== МОБИЛЬНЫЕ ========== */
-@media (max-width: 640px) {
-  body { padding: 12px 8px; }
-  .book { padding: 10px; border-radius: 10px; }
-  .book::before { width: 16px; }
-  .book-page { min-height: 540px; }
-  .page-inner { padding: 36px 24px 52px 24px; min-height: 540px; }
-  .page-inner.cover { padding: 24px; }
-  .cover-emoji { font-size: 4rem; margin-bottom: 12px; }
-  .cover-title { font-size: 2.4rem; letter-spacing: 2px; }
-  .cover-subtitle { font-size: 1.5rem; margin-bottom: 28px; }
-  h1 { font-size: 1.5rem; }
-  .equation { font-size: 3rem; gap: 8px; }
-  .equation .op { font-size: 2.4rem; }
-  .answer-input { font-size: 2.2rem; width: 140px; }
-  .check-btn { padding: 14px 32px; font-size: 1.05rem; }
-  .result-score { font-size: 4rem; }
-  .result-emoji { font-size: 4.5rem; }
+/* Мобильная адаптация */
+@media (max-width: 420px) {
+  body { padding: 8px; }
+  .workbook { padding: 10px 10px 10px 26px; border-radius: 18px; }
+  .spine { width: 22px; }
+  .spine::after { left: 8px; }
+  .page-inner { padding: 18px 16px 30px 38px; }
+  .page::after { left: 26px; }
+  .cover-title { font-size: 2rem; }
+  .cover-art { height: 265px; }
+  .equation { font-size: 2.9rem; }
+  .equation .op { font-size: 2.2rem; }
 }
