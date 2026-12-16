@@ -603,3 +603,73 @@ h1 {
   .equation { font-size: 2.9rem; }
   .equation .op { font-size: 2.2rem; }
 }
+/* ========== ЗАДАНИЯ С ВЫБОРОМ (РУССКИЙ ЯЗЫК) ========== */
+.word-prompt {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: #6c7e96;
+  margin-bottom: 14px;
+  text-align: center;
+}
+
+.word-display {
+  font-family: 'Bad Script', cursive;
+  font-size: 3.4rem;
+  font-weight: 700;
+  color: #1f3c68;
+  text-align: center;
+  margin: 10px 0 24px;
+  line-height: 1.2;
+  letter-spacing: 1px;
+}
+
+.choice-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  width: 100%;
+  max-width: 320px;
+  margin: 0 auto;
+}
+
+.choice-btn {
+  padding: 16px 12px;
+  font-size: 1.4rem;
+  font-weight: 800;
+  font-family: inherit;
+  border: 3px solid #b8e4e0;
+  border-radius: 16px;
+  background: #fff;
+  color: #146b65;
+  cursor: pointer;
+  transition: all 0.2s;
+  box-shadow: 0 4px 0 #ccebe8;
+}
+.choice-btn:hover:not(:disabled) {
+  background: #1eb5ac;
+  border-color: #12928b;
+  color: #fff;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 0 #0e7d77;
+}
+.choice-btn:disabled {
+  cursor: default;
+  opacity: 0.85;
+}
+.choice-btn.correct {
+  background: #e6ffed;
+  border-color: #3ec96b;
+  color: #1c7a3d;
+  box-shadow: 0 4px 0 #3ec96b;
+}
+.choice-btn.wrong {
+  background: #ffe6e6;
+  border-color: #f26b6b;
+  color: #9b2525;
+  box-shadow: 0 4px 0 #f26b6b;
+}
+
+@media (max-width: 420px) {
+  .word-display { font-size: 2.6rem; }
+  .choice-btn { font-size: 1.2rem; padding: 14px 8px; }
+}
