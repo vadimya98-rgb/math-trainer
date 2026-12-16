@@ -721,3 +721,12 @@ h1 {
   .result-score { font-size: 3.4rem; }
   .result-emoji { font-size: 4.2rem; }
 }
+/* Длинные варианты ответов — в одну колонку */
+.choice-grid.wide {
+  grid-template-columns: 1fr;
+  max-width: 340px;
+}
+.choice-grid.wide .choice-btn {
+  font-size: 1.08rem;
+  padding: 12px 10px;
+}
