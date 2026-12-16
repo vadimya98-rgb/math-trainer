@@ -1,5 +1,6 @@
 // ==========================================================
-// ТЕТРАДЬ-ТРЕНАЖЁР v9 · Математика + Русский язык · ПК
+// ТЕТРАДЬ-ТРЕНАЖЁР v10 · Математика + Русский язык · ПК
+// + Звуки: «дзынь» на верно, «уху» на ошибку
 // ==========================================================
 
 const randInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
@@ -24,6 +25,79 @@ function formatNumber(n, isDecimal) {
   if (!isDecimal) return String(n);
   const rounded = Math.round(n * 100) / 100;
   return String(rounded).replace('.', ',');
+}
+
+// ==========================================================
+// ЗВУКИ · Web Audio API (без файлов)
+// ==========================================================
+let audioCtx = null;
+
+function getAudio() {
+  if (audioCtx) {
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    return audioCtx;
+  }
+  const Ctx = window.AudioContext || window.webkitAudioContext;
+  if (!Ctx) return null;
+  try {
+    audioCtx = new Ctx();
+  } catch (e) {
+    return null;
+  }
+  return audioCtx;
+}
+
+// «Дзынь» — два быстрых восходящих тона с затуханием
+function playCorrect() {
+  if (!state.soundOn) return;
+  const ctx = getAudio();
+  if (!ctx) return;
+  const now = ctx.currentTime;
+
+  const notes = [
+    { f: 1046.5, t: 0.00, d: 0.14, g: 0.22 }, // C6
+    { f: 1568.0, t: 0.09, d: 0.30, g: 0.20 }, // G6
+  ];
+
+  notes.forEach(({ f, t, d, g }) => {
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(f, now + t);
+
+    gain.gain.setValueAtTime(0.0001, now + t);
+    gain.gain.exponentialRampToValueAtTime(g, now + t + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + t + d);
+
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now + t);
+    osc.stop(now + t + d + 0.05);
+  });
+}
+
+// «Уху» — низкий нисходящий тон
+function playWrong() {
+  if (!state.soundOn) return;
+  const ctx = getAudio();
+  if (!ctx) return;
+  const now = ctx.currentTime;
+
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+
+  osc.type = 'triangle';
+  osc.frequency.setValueAtTime(260, now);
+  osc.frequency.exponentialRampToValueAtTime(110, now + 0.36);
+
+  gain.gain.setValueAtTime(0.0001, now);
+  gain.gain.exponentialRampToValueAtTime(0.22, now + 0.03);
+  gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.40);
+
+  osc.connect(gain);
+  gain.connect(ctx.destination);
+  osc.start(now);
+  osc.stop(now + 0.44);
 }
 
 // ==========================================================
@@ -513,12 +587,22 @@ const state = {
   totalTasks: 10,
   checked: false,
   results: [],
+  soundOn: true,
 };
 
 const pageInner = document.getElementById('page-inner');
 const pageEl = document.getElementById('page');
 const pageNumberEl = document.getElementById('page-number');
+const soundBtn = document.getElementById('sound-toggle');
 let animating = false;
+
+if (soundBtn) {
+  soundBtn.addEventListener('click', () => {
+    state.soundOn = !state.soundOn;
+    soundBtn.textContent = `${state.soundOn ? '🔊' : '🔇'} v10 · ПК`;
+    if (state.soundOn) playCorrect();
+  });
+}
 
 function applyPaperStyle() {
   const isRussian = state.subject && state.subject.id === 'russian';
@@ -892,10 +976,12 @@ function onCheckMath() {
     input.classList.add('correct');
     feedback.textContent = '✓ Верно! Молодец!';
     feedback.className = 'feedback correct';
+    playCorrect();
   } else {
     input.classList.add('wrong');
     feedback.textContent = `✗ Правильный ответ: ${formatNumber(task.answer, isDec)}`;
     feedback.className = 'feedback wrong';
+    playWrong();
   }
 
   qMark.textContent = formatNumber(task.answer, isDec);
@@ -923,9 +1009,11 @@ function onCheckChoice(selectedIndex) {
     state.score++;
     feedback.textContent = '✓ Верно! Молодец!';
     feedback.className = 'feedback correct';
+    playCorrect();
   } else {
     feedback.textContent = `✗ Правильный ответ: ${task.options[task.correctIndex]}`;
     feedback.className = 'feedback wrong';
+    playWrong();
   }
 
   updateDotsAndNext(ok);
