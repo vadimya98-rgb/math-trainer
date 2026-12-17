@@ -2,8 +2,6 @@
 // РУССКИЙ ЯЗЫК · пулы заданий
 // ==========================================================
 
-const randInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
-
 function shuffle(arr) {
   const a = arr.slice();
   for (let i = a.length - 1; i > 0; i--) {
