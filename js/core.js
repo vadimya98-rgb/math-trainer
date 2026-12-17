@@ -1,18 +1,6 @@
 // ==========================================================
-// ЯДРО · книга, навигация, проверка (v20)
+// ЯДРО · книга, навигация, проверка (v17)
 // ==========================================================
-
-const APP_VERSION = '20';
-
-// Глобальная функция перемешивания (нужна для russian.js и world.js)
-window.shuffle = function(arr) {
-  const a = arr.slice();
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [a[i], a[j]] = [a[j], a[i]];
-  }
-  return a;
-};
 
 function isCorrect(input, expected) {
   const s = String(input).trim().replace(',', '.').replace(/\s/g, '');
@@ -79,17 +67,10 @@ function playWrong() {
 }
 
 // ---------- Автосбор предметов из файлов ----------
-const SUBJECT_ORDER = ['math', 'russian', 'world'];
-
 const SUBJECTS = Object.keys(window)
   .filter(k => k.endsWith('_SUBJECT'))
   .map(k => window[k])
-  .filter(s => s && s.id && s.topics)
-  .sort((a, b) => {
-    const ia = SUBJECT_ORDER.indexOf(a.id);
-    const ib = SUBJECT_ORDER.indexOf(b.id);
-    return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
-  });
+  .filter(s => s && s.id && s.topics);
 
 const TOPICS_BY_SUBJECT = {};
 SUBJECTS.forEach(subj => {
@@ -117,38 +98,37 @@ const pageNumberEl = document.getElementById('page-number');
 const soundBtn = document.getElementById('sound-toggle');
 let animating = false;
 
-function updateSoundBadge(version) {
-  const b = document.getElementById('sound-toggle');
-  if (!b) return;
-  if (version) b.dataset.version = version;
-  const icon = state.soundOn ? '🔊' : '🔇';
-  const v = b.dataset.version || APP_VERSION;
-  b.textContent = `${icon} v${v}`;
-}
-window.updateSoundBadge = updateSoundBadge;
-
-// Слушаем версию от Service Worker
-if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.addEventListener('message', (event) => {
-    if (event.data && event.data.version) {
-      updateSoundBadge(event.data.version);
-    }
-  });
-}
-
 if (soundBtn) {
   soundBtn.addEventListener('click', () => {
     state.soundOn = !state.soundOn;
-    updateSoundBadge();
+    soundBtn.textContent = `${state.soundOn ? '🔊' : '🔇'} v17 · ПК`;
     if (state.soundOn) playCorrect();
   });
 }
-updateSoundBadge(APP_VERSION);
 
 function applyPaperStyle() {
-  const isRussian = state.subject && state.subject.id === 'russian';
-  const showRuled = isRussian && ['grade', 'topics', 'exercise', 'result'].includes(state.view);
-  pageEl.classList.toggle('ruled', showRuled);
+  pageEl.classList.remove('board', 'ruled', 'nature', 'nature-stickers');
+
+  if (state.view === 'subject') {
+    pageEl.classList.add('board');
+    return;
+  }
+
+  if (!state.subject) return;
+
+  const subj = state.subject.id;
+  if (subj === 'russian') {
+    if (['grade', 'topics', 'exercise', 'result'].includes(state.view)) {
+      pageEl.classList.add('ruled');
+    }
+  } else if (subj === 'world') {
+    if (['grade', 'topics'].includes(state.view)) {
+      pageEl.classList.add('nature');
+    } else if (['exercise', 'result'].includes(state.view)) {
+      pageEl.classList.add('nature-stickers');
+    }
+  }
+  // math: клетка по умолчанию
 }
 
 function setPageNumber(text) {
@@ -219,7 +199,7 @@ function renderCover() {
 
 function coverSvg() {
   return `
-  <svg viewBox="0 0 360 340" xmlns="http://w3.org">
+  <svg viewBox="0 0 360 340" xmlns="http://www.w3.org/2000/svg">
     <path d="M45 60 Q90 90 70 135 T115 195" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="6 7" stroke-linecap="round" opacity=".75"/>
     <path d="M295 35 Q325 55 315 85" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="6 7" stroke-linecap="round" opacity=".75"/>
     <rect x="115" y="14" width="28" height="28" rx="4" fill="none" stroke="#fff" stroke-width="3" transform="rotate(-12 129 28)" opacity=".7"/>
