@@ -1,16 +1,16 @@
 // ==========================================================
-// Service Worker · офлайн-кэш (v17, ручная версия)
+// Service Worker · офлайн-кэш (v18, ручная версия)
 // ==========================================================
-const CACHE = 'workbook-v17';
+const CACHE = 'workbook-v18';
 
 const ASSETS = [
   './',
   './index.html',
-  './style.css?v=17',
-  './js/math.js?v=17',
-  './js/russian.js?v=17',
-  './js/world.js?v=17',
-  './js/core.js?v=17',
+  './style.css?v=18',
+  './js/math.js?v=18',
+  './js/russian.js?v=18',
+  './js/world.js?v=18',
+  './js/core.js?v=18',
   './manifest.json',
   './icon.svg',
 ];
