@@ -1,5 +1,5 @@
 // ==========================================================
-// МАТЕМАТИКА · примеры и текстовые задачи (v13)
+// МАТЕМАТИКА · примеры и текстовые задачи (v14)
 // ==========================================================
 
 const randInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
@@ -112,8 +112,22 @@ const N = {
   friend:   ['друг', 'друга', 'друзей'],
 };
 
-const BOYS = ['Ваня', 'Петя', 'Саша', 'Коля', 'Дима', 'Миша', 'Артём', 'Лёва'];
-const GIRLS = ['Маша', 'Оля', 'Лена', 'Катя', 'Таня', 'Света', 'Аня', 'Настя'];
+// Имена: [Именительный, Родительный]
+const BOYS = [
+  ['Ваня', 'Вани'], ['Петя', 'Пети'], ['Саша', 'Саши'], ['Коля', 'Коли'],
+  ['Дима', 'Димы'], ['Миша', 'Миши'], ['Артём', 'Артёма'], ['Лёва', 'Лёвы'],
+];
+const GIRLS = [
+  ['Маша', 'Маши'], ['Оля', 'Оли'], ['Лена', 'Лены'], ['Катя', 'Кати'],
+  ['Таня', 'Тани'], ['Света', 'Светы'], ['Аня', 'Ани'], ['Настя', 'Насти'],
+];
+
+function pickTwoNames(list) {
+  const copy = list.slice();
+  const first = copy.splice(randInt(0, copy.length - 1), 1)[0];
+  const second = copy.splice(randInt(0, copy.length - 1), 1)[0];
+  return [first, second];
+}
 
 function mkTask(text, answer, isDecimal = false) {
   return { type: 'math', taskText: text, answer, isDecimal };
@@ -128,15 +142,16 @@ function poolTask1(max) {
   // 1. Яблоки у двоих детей
   {
     const a = randInt(1, max - 1), b = randInt(1, max - a);
-    const g1 = pick(GIRLS), g2 = pick(GIRLS.filter(x => x !== g1));
+    const [[g1, g1G], [g2, g2G]] = pickTwoNames(GIRLS);
     t.push(mkTask(
-      `У ${g1} было ${a} ${plural(a, N.apple)}, а у ${g2} ${b} ${plural(b, N.apple)}. Сколько всего ${N.apple[2]} у детей?`,
+      `У ${g1G} было ${a} ${plural(a, N.apple)}, а у ${g2G} ${b} ${plural(b, N.apple)}. Сколько всего ${N.apple[2]} у детей?`,
       a + b
     ));
   }
   // 2. Конфеты в коробке
   {
-    const a = randInt(3, max), b = randInt(2, a - 1), name = pick(BOYS);
+    const a = randInt(3, max), b = randInt(2, a - 1);
+    const [name] = pick(BOYS);
     t.push(mkTask(
       `В коробке лежало ${a} ${plural(a, N.candy)}. ${name} съел ${b} ${plural(b, N.candy)}. Сколько ${N.candy[2]} осталось в коробке?`,
       a - b
@@ -201,18 +216,18 @@ function poolTask1(max) {
   // 10. Сливы у девочек
   {
     const a = randInt(1, max - 1), b = randInt(1, max - a);
-    const g1 = pick(GIRLS), g2 = pick(GIRLS.filter(x => x !== g1));
+    const [[g1, g1G], [g2, g2G]] = pickTwoNames(GIRLS);
     t.push(mkTask(
-      `У ${g1} было ${a} ${plural(a, N.plum)}, а у ${g2} ${b} ${plural(b, N.plum)}. Сколько всего ${N.plum[2]} у девочек?`,
+      `У ${g1G} было ${a} ${plural(a, N.plum)}, а у ${g2G} ${b} ${plural(b, N.plum)}. Сколько всего ${N.plum[2]} у девочек?`,
       a + b
     ));
   }
   // 11. Шарики
   {
     const a = randInt(1, max - 2), b = randInt(2, max - a);
-    const name = pick(BOYS);
+    const [name, nameG] = pick(BOYS);
     t.push(mkTask(
-      `У ${name} было ${a} ${plural(a, N.balloon)}. Ему подарили ещё ${b} ${plural(b, N.balloon)}. Сколько ${N.balloon[2]} стало у ${name}?`,
+      `У ${nameG} было ${a} ${plural(a, N.balloon)}. Ему подарили ещё ${b} ${plural(b, N.balloon)}. Сколько ${N.balloon[2]} стало у ${nameG}?`,
       a + b
     ));
   }
@@ -243,9 +258,9 @@ function poolTask1(max) {
   // 15. Тетради у девочек
   {
     const a = randInt(1, max - 1), b = randInt(1, max - a);
-    const g1 = pick(GIRLS), g2 = pick(GIRLS.filter(x => x !== g1));
+    const [[g1, g1G], [g2, g2G]] = pickTwoNames(GIRLS);
     t.push(mkTask(
-      `У ${g1} было ${a} ${plural(a, N.notebook)}, а у ${g2} ${b} ${plural(b, N.notebook)}. Сколько всего ${N.notebook[2]} у девочек?`,
+      `У ${g1G} было ${a} ${plural(a, N.notebook)}, а у ${g2G} ${b} ${plural(b, N.notebook)}. Сколько всего ${N.notebook[2]} у девочек?`,
       a + b
     ));
   }
