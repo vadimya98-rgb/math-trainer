@@ -1,5 +1,5 @@
 // ==========================================================
-// ЯДРО · книга, навигация, проверка (v14)
+// ЯДРО · книга, навигация, проверка (v15)
 // ==========================================================
 
 function isCorrect(input, expected) {
@@ -98,7 +98,7 @@ let animating = false;
 if (soundBtn) {
   soundBtn.addEventListener('click', () => {
     state.soundOn = !state.soundOn;
-    soundBtn.textContent = `${state.soundOn ? '🔊' : '🔇'} v14 · ПК`;
+    soundBtn.textContent = `${state.soundOn ? '🔊' : '🔇'} v15 · ПК`;
     if (state.soundOn) playCorrect();
   });
 }
