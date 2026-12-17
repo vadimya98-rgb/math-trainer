@@ -13,10 +13,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Bad+Script:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=16">
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <button class="version-badge" id="sound-toggle" title="Включить / выключить звук">🔊 v16 · ПК</button>
+  <button class="version-badge" id="sound-toggle" title="Включить / выключить звук">🔊</button>
   <div class="stage">
     <div class="workbook" id="workbook">
       <div class="spine"></div>
@@ -30,39 +30,29 @@
   </div>
 
   <!-- Сначала предметы, потом ядро -->
-  <script src="js/math.js?v=16"></script>
-  <script src="js/russian.js?v=16"></script>
-  <script src="js/core.js?v=16"></script>
+  <script src="js/math.js"></script>
+  <script src="js/russian.js"></script>
+  <script src="js/core.js"></script>
 
-  <!-- Офлайн-режим + автообновления -->
+  <!-- Офлайн + автообновления -->
   <script>
     (function () {
       if (!('serviceWorker' in navigator)) return;
-
       const hadController = !!navigator.serviceWorker.controller;
 
-      window.addEventListener('load', async () => {
-        try {
-          const reg = await navigator.serviceWorker.register('./sw.js', {
-            updateViaCache: 'none',
-          });
-
-          const check = () => reg.update().catch(() => {});
-          window.addEventListener('online', check);
-          document.addEventListener('visibilitychange', () => {
-            if (!document.hidden) check();
-          });
-          setInterval(check, 10 * 60 * 1000);
-        } catch (e) {
-          console.warn('SW register:', e);
+      function applyVersion(v, ts) {
+        if (!v) return;
+        const b = document.getElementById('sound-toggle');
+        if (!b) return;
+        b.dataset.version = v;
+        if (ts) {
+          const d = new Date(ts);
+          b.title = `Версия v${v} · обновлено ${d.toLocaleString('ru-RU')}`;
+        } else {
+          b.title = `Версия v${v}`;
         }
-      });
-
-      navigator.serviceWorker.addEventListener('message', (event) => {
-        if (event.data && event.data.type === 'SW_UPDATED' && hadController) {
-          showUpdateBanner();
-        }
-      });
+        if (typeof window.updateSoundBadge === 'function') window.updateSoundBadge();
+      }
 
       function showUpdateBanner() {
         if (document.getElementById('sw-update-banner')) return;
@@ -70,22 +60,46 @@
         b.id = 'sw-update-banner';
         b.textContent = '🔄 Доступно обновление · Обновить';
         Object.assign(b.style, {
-          position: 'fixed',
-          right: '12px',
-          bottom: '12px',
-          zIndex: 10000,
-          background: '#1eb5ac',
-          color: '#fff',
-          border: '2px solid #fff',
-          borderRadius: '999px',
-          padding: '8px 14px',
+          position: 'fixed', right: '12px', bottom: '12px', zIndex: 10000,
+          background: '#1eb5ac', color: '#fff', border: '2px solid #fff',
+          borderRadius: '999px', padding: '8px 14px',
           font: '700 0.9rem Nunito, system-ui, sans-serif',
-          boxShadow: '0 6px 18px rgba(0,0,0,.35)',
-          cursor: 'pointer',
+          boxShadow: '0 6px 18px rgba(0,0,0,.35)', cursor: 'pointer',
         });
         b.addEventListener('click', () => location.reload());
         document.body.appendChild(b);
       }
+
+      function askVersion() {
+        if (navigator.serviceWorker && navigator.serviceWorker.controller) {
+          navigator.serviceWorker.controller.postMessage({ type: 'GET_VERSION' });
+        }
+      }
+
+      window.addEventListener('load', async () => {
+        try {
+          const reg = await navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' });
+          const check = () => reg.update().catch(() => {});
+          window.addEventListener('online', check);
+          document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });
+          setInterval(check, 30 * 60 * 1000);
+          askVersion();
+        } catch (e) { console.warn('SW register:', e); }
+      });
+
+      navigator.serviceWorker.addEventListener('controllerchange', askVersion);
+
+      navigator.serviceWorker.addEventListener('message', (event) => {
+        const t = event.data && event.data.type;
+        if (t === 'VERSION') {
+          applyVersion(event.data.version, event.data.ts);
+        } else if (t === 'SW_UPDATED') {
+          applyVersion(event.data.version, event.data.ts);
+          if (hadController) showUpdateBanner();
+        } else if (t === 'ASSET_UPDATED') {
+          if (hadController) showUpdateBanner();
+        }
+      });
     })();
   </script>
 </body>
