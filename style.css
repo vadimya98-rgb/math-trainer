@@ -15,7 +15,7 @@ body {
   color: #1e2d4a;
 }
 
-/* Бейдж версии (кликабельный — вкл/выкл звук) */
+/* Бейдж версии */
 .version-badge {
   position: fixed;
   left: 12px;
@@ -125,7 +125,6 @@ body {
     linear-gradient(rgba(77, 166, 255, 0.14) 1px, transparent 1px),
     linear-gradient(90deg, rgba(77, 166, 255, 0.14) 1px, transparent 1px);
   background-size: 24px 24px;
-  background-attachment: local;
 }
 
 .page::after {
@@ -133,13 +132,15 @@ body {
   background: rgba(255, 99, 99, 0.35); pointer-events: none; z-index: 1;
 }
 
-/* Линейка (русский) */
+/* Русский: частая косая линейка */
 .page.ruled::before {
-  background-image: linear-gradient(transparent 31px, rgba(77, 140, 255, 0.34) 32px);
-  background-size: 100% 32px;
+  background-image:
+    repeating-linear-gradient(115deg, transparent 0 14px, rgba(77, 140, 255, 0.26) 14px 15px),
+    repeating-linear-gradient(180deg, transparent 0 31px, rgba(77, 140, 255, 0.38) 31px 32px);
+  background-size: auto, 100% 32px;
 }
 
-/* Доска (выбор предмета) */
+/* Школьная доска */
 .page.board::before {
   background: linear-gradient(160deg, #2e6b45 0%, #1f5333 50%, #174026 100%);
   border: 12px solid #8b5a2b;
@@ -149,38 +150,59 @@ body {
 }
 .page.board::after { display: none; }
 
-/* Природа (окружающий мир: выбор класса/темы) */
+/* Природа (окружающий мир: класс/темы) */
 .page.nature::before {
   background:
-    radial-gradient(circle at 85% 12%, #fff3b0 0%, #ffd54f 8%, transparent 9%),
-    radial-gradient(circle at 20% 20%, rgba(255,255,255,0.8) 0%, transparent 18%),
-    radial-gradient(circle at 70% 30%, rgba(255,255,255,0.6) 0%, transparent 12%),
-    linear-gradient(180deg, #a9dcff 0%, #c7ecff 45%, #cdeab5 75%, #7cc463 100%);
+    radial-gradient(circle at 85% 12%, #fff3b0 0%, #ffd54f 7%, transparent 8%),
+    radial-gradient(circle at 15% 18%, rgba(255,255,255,0.85) 0%, transparent 16%),
+    radial-gradient(circle at 65% 25%, rgba(255,255,255,0.65) 0%, transparent 12%),
+    linear-gradient(180deg, #9bd6ff 0%, #c7ecff 42%, #d5f0bd 70%, #79c35f 100%);
 }
 .page.nature::after { display: none; }
 
+/* Декорации природы */
+.nature-decor {
+  position: absolute; inset: 0; z-index: 1;
+  pointer-events: none; display: none; overflow: hidden;
+}
+.page.nature .nature-decor { display: block; }
+.nd {
+  position: absolute;
+  font-size: 2.2rem;
+  opacity: 0.32;
+  filter: drop-shadow(0 2px 3px rgba(0,0,0,0.15));
+  user-select: none;
+}
+.nd1 { top: 4%; left: 6%; transform: rotate(-10deg); }
+.nd2 { top: 4%; right: 8%; font-size: 2rem; transform: rotate(6deg); }
+.nd3 { top: 18%; right: 12%; font-size: 1.6rem; }
+.nd4 { bottom: 5%; left: 5%; font-size: 2.5rem; transform: rotate(4deg); }
+.nd5 { bottom: 7%; right: 7%; font-size: 2.2rem; transform: rotate(-6deg); }
+.nd6 { bottom: 30%; left: 4%; font-size: 2rem; transform: rotate(5deg); }
+.nd7 { bottom: 20%; right: 4%; font-size: 1.6rem; transform: rotate(-8deg); }
+.nd8 { top: 30%; left: 8%; font-size: 1.5rem; transform: rotate(10deg); }
+
 /* Стикеры (окружающий мир: задания) */
 .nature-stickers {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  pointer-events: none;
-  display: none;
+  position: absolute; inset: 0; z-index: 1;
+  pointer-events: none; display: none; overflow: hidden;
 }
 .page.nature-stickers .nature-stickers { display: block; }
 .ns {
   position: absolute;
-  font-size: 2.2rem;
-  opacity: 0.35;
+  font-size: 2rem;
+  opacity: 0.28;
   filter: drop-shadow(0 2px 3px rgba(0,0,0,0.15));
   user-select: none;
 }
-.ns1 { left: 6px; top: 16%; transform: rotate(-12deg); }
-.ns2 { right: 8px; top: 28%; transform: rotate(10deg); }
-.ns3 { left: 10px; bottom: 20%; transform: rotate(8deg); }
-.ns4 { right: 6px; bottom: 28%; transform: rotate(-8deg); }
-.ns5 { left: 50%; top: 8px; transform: translateX(-50%) rotate(6deg); font-size: 1.6rem; }
-.ns6 { right: 50%; bottom: 8px; transform: translateX(50%) rotate(-6deg); font-size: 1.6rem; }
+.ns1 { left: 6px; top: 14%; transform: rotate(-12deg); }
+.ns2 { right: 8px; top: 24%; transform: rotate(10deg); }
+.ns3 { left: 8px; bottom: 22%; transform: rotate(8deg); }
+.ns4 { right: 6px; bottom: 30%; transform: rotate(-8deg); }
+.ns5 { left: 50%; top: 6px; transform: translateX(-50%) rotate(6deg); font-size: 1.5rem; }
+.ns6 { right: 50%; bottom: 6px; transform: translateX(50%) rotate(-6deg); font-size: 1.5rem; }
+.ns7 { left: 14px; top: 45%; font-size: 1.5rem; transform: rotate(-6deg); }
+.ns8 { right: 14px; top: 50%; font-size: 1.5rem; transform: rotate(8deg); }
 
 .page-inner {
   position: relative; z-index: 2; flex: 1; min-height: 0;
@@ -233,6 +255,23 @@ body {
   box-shadow: 0 5px 0 #1d4a30;
 }
 .page.board .list-btn .icon { background: #eefafa; }
+
+.page.board .grade-btn {
+  background: rgba(255,255,255,0.92);
+  color: #1e3a5f;
+  border-color: #cfe8d8;
+  box-shadow: 0 4px 0 #1d4a30;
+}
+.page.board .grade-btn small { color: #4a6b5a; }
+.page.board .grade-btn:hover {
+  background: #fff;
+  border-color: #1eb5ac;
+  color: #1e3a5f;
+  transform: translateY(-3px);
+  box-shadow: 0 7px 0 #1d4a30;
+}
+.page.board .grade-btn:hover small { color: #1e3a5f; }
+
 .page.board .nav-btn {
   background: rgba(255,255,255,0.15);
   border-color: rgba(255,255,255,0.4);
@@ -247,7 +286,16 @@ body {
 .page.board .page-number { color: #fff; background: rgba(0,0,0,0.25); }
 
 /* Цвета на природе */
-.page.nature .page-number { color: #1e3a5f; background: rgba(255,255,255,0.6); }
+.page.nature .page-inner { color: #17406b; }
+.page.nature h1 { color: #17406b; }
+.page.nature .subtitle { color: #2f5d6e; }
+.page.nature .nav-btn {
+  background: rgba(255,255,255,0.8);
+  border-color: #b8e4e0;
+  color: #0e6b65;
+}
+.page.nature .nav-btn.home-btn { background: #fff5cc; border-color: #ffd24d; color: #7a5200; }
+.page.nature .page-number { color: #17406b; background: rgba(255,255,255,0.6); }
 
 /* Обложка */
 .page-inner.cover {
@@ -487,8 +535,11 @@ h1 { font-size: 1.65rem; font-weight: 900; color: #1f4b8f; margin-bottom: 4px; }
   .quiz-question { font-size: 1.02rem; margin: 4px 0 16px; }
 
   .page.board::before { border-width: 8px; border-radius: 8px; }
-  .ns { font-size: 1.6rem; }
+  .nd { font-size: 1.6rem; }
+  .nd4, .nd5 { font-size: 1.9rem; }
+  .ns { font-size: 1.5rem; }
   .ns5, .ns6 { font-size: 1.2rem; }
+  .ns7, .ns8 { font-size: 1.2rem; }
 }
 
 /* ПК / интерактивная доска */
@@ -507,12 +558,21 @@ h1 { font-size: 1.65rem; font-weight: 900; color: #1f4b8f; margin-bottom: 4px; }
   .page { border-radius: 16px; }
   .page::after { left: 54px; width: 3px; }
   .page::before { background-size: 32px 32px; }
-  .page.ruled::before { background-image: linear-gradient(transparent 41px, rgba(77, 140, 255, 0.34) 42px); background-size: 100% 42px; }
+  .page.ruled::before {
+    background-image:
+      repeating-linear-gradient(115deg, transparent 0 20px, rgba(77, 140, 255, 0.26) 20px 21px),
+      repeating-linear-gradient(180deg, transparent 0 41px, rgba(77, 140, 255, 0.38) 41px 42px);
+    background-size: auto, 100% 42px;
+  }
   .page-inner { padding: 34px 40px 56px 74px; }
 
   .page.board::before { border-width: 16px; border-radius: 16px; }
-  .ns { font-size: 3.2rem; }
-  .ns5, .ns6 { font-size: 2.4rem; }
+  .nd { font-size: 3.2rem; }
+  .nd4, .nd5 { font-size: 3.6rem; }
+  .nd3, .nd7, .nd8 { font-size: 2.4rem; }
+  .ns { font-size: 2.8rem; }
+  .ns5, .ns6 { font-size: 2rem; }
+  .ns7, .ns8 { font-size: 2rem; }
   .ns1 { left: 18px; }
   .ns2 { right: 20px; }
   .ns3 { left: 24px; }
