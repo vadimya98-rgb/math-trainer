@@ -1,16 +1,13 @@
-// ==========================================================
-// Service Worker · офлайн-кэш (v18, ручная версия)
-// ==========================================================
-const CACHE = 'workbook-v18';
+const CACHE = 'workbook-v19';
 
 const ASSETS = [
   './',
   './index.html',
-  './style.css?v=18',
-  './js/math.js?v=18',
-  './js/russian.js?v=18',
-  './js/world.js?v=18',
-  './js/core.js?v=18',
+  './style.css?v=19',
+  './js/math.js?v=19',
+  './js/russian.js?v=19',
+  './js/world.js?v=19',
+  './js/core.js?v=19',
   './manifest.json',
   './icon.svg',
 ];
@@ -22,24 +19,16 @@ async function precacheFonts(cache) {
     const resp = await fetch(FONT_CSS, { mode: 'cors', cache: 'no-store' });
     if (!resp.ok) return;
     const css = await resp.text();
-    await cache.put(FONT_CSS, new Response(css, {
-      headers: { 'Content-Type': 'text/css; charset=utf-8' },
-    }));
+    await cache.put(FONT_CSS, new Response(css, { headers: { 'Content-Type': 'text/css; charset=utf-8' } }));
     const urls = [...css.matchAll(/url\((https:\/\/[^)]+)\)/g)].map(m => m[1]);
-    await Promise.all(urls.map(u =>
-      fetch(u, { mode: 'cors', cache: 'no-store' })
-        .then(r => r.ok && cache.put(u, r))
-        .catch(() => {})
-    ));
+    await Promise.all(urls.map(u => fetch(u, { mode: 'cors', cache: 'no-store' }).then(r => r.ok && cache.put(u, r)).catch(() => {})));
   } catch (e) {}
 }
 
 self.addEventListener('install', (event) => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE);
-    await Promise.all(ASSETS.map(url =>
-      cache.add(url).catch(err => console.warn('SW precache miss:', url, err))
-    ));
+    await Promise.all(ASSETS.map(url => cache.add(url).catch(err => console.warn('SW precache miss:', url, err))));
     await precacheFonts(cache);
     await self.skipWaiting();
   })());
@@ -60,52 +49,32 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (!url.protocol.startsWith('http')) return;
-
-  const isHTML =
-    req.mode === 'navigate' ||
-    url.pathname === '/' ||
-    url.pathname.endsWith('/') ||
-    url.pathname.endsWith('/index.html');
-
+  const isHTML = req.mode === 'navigate' || url.pathname === '/' || url.pathname.endsWith('/') || url.pathname.endsWith('/index.html');
   event.respondWith((async () => {
     const cache = await caches.open(CACHE);
-
     if (isHTML) {
       try {
         const controller = new AbortController();
         const timer = setTimeout(() => controller.abort(), 2500);
         const fresh = await fetch(new Request(req.url, { cache: 'no-store' }), { signal: controller.signal });
         clearTimeout(timer);
-        if (fresh && fresh.ok) {
-          cache.put('./index.html', fresh.clone()).catch(() => {});
-          return fresh;
-        }
+        if (fresh && fresh.ok) { cache.put('./index.html', fresh.clone()).catch(() => {}); return fresh; }
       } catch (e) {}
       const cached = (await cache.match(req, { ignoreVary: true })) || (await cache.match('./index.html'));
       if (cached) return cached;
-      try { return await fetch(req); }
-      catch (e) { return new Response('Офлайн', { status: 503 }); }
+      try { return await fetch(req); } catch (e) { return new Response('Офлайн', { status: 503 }); }
     }
-
     const cached = await cache.match(req, { ignoreVary: true });
     if (cached) {
-      fetch(req).then(resp => {
-        if (resp && (resp.status === 200 || resp.type === 'opaque')) {
-          cache.put(req, resp.clone()).catch(() => {});
-        }
-      }).catch(() => {});
+      fetch(req).then(resp => { if (resp && (resp.status === 200 || resp.type === 'opaque')) cache.put(req, resp.clone()).catch(() => {}); }).catch(() => {});
       return cached;
     }
-
     try {
       const fresh = await fetch(req);
       if (fresh && fresh.ok) cache.put(req, fresh.clone()).catch(() => {});
       return fresh;
     } catch (err) {
-      if (req.mode === 'navigate') {
-        const fb = await cache.match('./index.html');
-        if (fb) return fb;
-      }
+      if (req.mode === 'navigate') { const fb = await cache.match('./index.html'); if (fb) return fb; }
       throw err;
     }
   })());
