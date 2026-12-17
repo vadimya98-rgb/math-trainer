@@ -1,22 +1,21 @@
 // ==========================================================
-// Service Worker · офлайн (статическая версия v20)
+// Service Worker · офлайн-кэш (v17, ручная версия)
 // ==========================================================
-const VERSION = '20';
-const CACHE_NAME = 'workbook-v' + VERSION;
+const CACHE = 'workbook-v17';
 
 const ASSETS = [
   './',
   './index.html',
-  './style.css',
-  './js/math.js',
-  './js/russian.js',
-  './js/world.js',
-  './js/core.js',
+  './style.css?v=17',
+  './js/math.js?v=17',
+  './js/russian.js?v=17',
+  './js/world.js?v=17',
+  './js/core.js?v=17',
   './manifest.json',
   './icon.svg',
 ];
 
-const FONT_CSS = 'https://googleapis.com';
+const FONT_CSS = 'https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Bad+Script:wght@500;600;700&display=swap';
 
 async function precacheFonts(cache) {
   try {
@@ -35,42 +34,27 @@ async function precacheFonts(cache) {
   } catch (e) {}
 }
 
-// Установка: кэшируем все файлы в CACHE_NAME
 self.addEventListener('install', (event) => {
   event.waitUntil((async () => {
-    const cache = await caches.open(CACHE_NAME);
+    const cache = await caches.open(CACHE);
     await Promise.all(ASSETS.map(url =>
-      fetch(url, { cache: 'no-store' })
-        .then(r => r.ok && cache.put(url, r))
-        .catch(() => {})
+      cache.add(url).catch(err => console.warn('SW precache miss:', url, err))
     ));
     await precacheFonts(cache);
     await self.skipWaiting();
   })());
 });
 
-// Активация: удаляем все старые кэши, кроме текущего CACHE_NAME
 self.addEventListener('activate', (event) => {
   event.waitUntil((async () => {
     const keys = await caches.keys();
-    await Promise.all(
-      keys.filter(k => k.startsWith('workbook-') && k !== CACHE_NAME)
-          .map(k => caches.delete(k))
-    );
+    await Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)));
     await self.clients.claim();
     const clients = await self.clients.matchAll({ type: 'window' });
-    clients.forEach(c => c.postMessage({ type: 'VERSION', version: VERSION }));
+    clients.forEach(c => c.postMessage({ type: 'SW_UPDATED' }));
   })());
 });
 
-// Отдаём текущую версию по запросу страницы
-self.addEventListener('message', (event) => {
-  if (event.data && event.data.type === 'GET_VERSION' && event.source) {
-    event.source.postMessage({ type: 'VERSION', version: VERSION });
-  }
-});
-
-// Перехват запросов (Network-First для HTML, Cache-First для остального)
 self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;
@@ -84,7 +68,7 @@ self.addEventListener('fetch', (event) => {
     url.pathname.endsWith('/index.html');
 
   event.respondWith((async () => {
-    const cache = await caches.open(CACHE_NAME);
+    const cache = await caches.open(CACHE);
 
     if (isHTML) {
       try {
@@ -99,11 +83,19 @@ self.addEventListener('fetch', (event) => {
       } catch (e) {}
       const cached = (await cache.match(req, { ignoreVary: true })) || (await cache.match('./index.html'));
       if (cached) return cached;
-      return new Response('Офлайн', { status: 503 });
+      try { return await fetch(req); }
+      catch (e) { return new Response('Офлайн', { status: 503 }); }
     }
 
     const cached = await cache.match(req, { ignoreVary: true });
-    if (cached) return cached;
+    if (cached) {
+      fetch(req).then(resp => {
+        if (resp && (resp.status === 200 || resp.type === 'opaque')) {
+          cache.put(req, resp.clone()).catch(() => {});
+        }
+      }).catch(() => {});
+      return cached;
+    }
 
     try {
       const fresh = await fetch(req);
