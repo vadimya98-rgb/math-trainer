@@ -113,27 +113,83 @@ body {
   box-shadow: inset 0 0 0 2px #d7f0ee, inset 6px 0 14px rgba(0,0,0,0.08);
   overflow: hidden; z-index: 2;
 }
+
+/* Фон страницы (клетка по умолчанию) */
+.page::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba(77, 166, 255, 0.14) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(77, 166, 255, 0.14) 1px, transparent 1px);
+  background-size: 24px 24px;
+  background-attachment: local;
+}
+
 .page::after {
   content: ''; position: absolute; top: 0; bottom: 0; left: 38px; width: 2px;
   background: rgba(255, 99, 99, 0.35); pointer-events: none; z-index: 1;
 }
+
+/* Линейка (русский) */
+.page.ruled::before {
+  background-image: linear-gradient(transparent 31px, rgba(77, 140, 255, 0.34) 32px);
+  background-size: 100% 32px;
+}
+
+/* Доска (выбор предмета) */
+.page.board::before {
+  background: linear-gradient(160deg, #2e6b45 0%, #1f5333 50%, #174026 100%);
+  border: 12px solid #8b5a2b;
+  border-radius: 12px;
+  box-sizing: border-box;
+  box-shadow: inset 0 0 40px rgba(0,0,0,0.25);
+}
+.page.board::after { display: none; }
+
+/* Природа (окружающий мир: выбор класса/темы) */
+.page.nature::before {
+  background:
+    radial-gradient(circle at 85% 12%, #fff3b0 0%, #ffd54f 8%, transparent 9%),
+    radial-gradient(circle at 20% 20%, rgba(255,255,255,0.8) 0%, transparent 18%),
+    radial-gradient(circle at 70% 30%, rgba(255,255,255,0.6) 0%, transparent 12%),
+    linear-gradient(180deg, #a9dcff 0%, #c7ecff 45%, #cdeab5 75%, #7cc463 100%);
+}
+.page.nature::after { display: none; }
+
+/* Стикеры (окружающий мир: задания) */
+.nature-stickers {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  display: none;
+}
+.page.nature-stickers .nature-stickers { display: block; }
+.ns {
+  position: absolute;
+  font-size: 2.2rem;
+  opacity: 0.35;
+  filter: drop-shadow(0 2px 3px rgba(0,0,0,0.15));
+  user-select: none;
+}
+.ns1 { left: 6px; top: 16%; transform: rotate(-12deg); }
+.ns2 { right: 8px; top: 28%; transform: rotate(10deg); }
+.ns3 { left: 10px; bottom: 20%; transform: rotate(8deg); }
+.ns4 { right: 6px; bottom: 28%; transform: rotate(-8deg); }
+.ns5 { left: 50%; top: 8px; transform: translateX(-50%) rotate(6deg); font-size: 1.6rem; }
+.ns6 { right: 50%; bottom: 8px; transform: translateX(50%) rotate(-6deg); font-size: 1.6rem; }
 
 .page-inner {
   position: relative; z-index: 2; flex: 1; min-height: 0;
   overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch;
   scrollbar-width: none; padding: 24px 22px 42px 46px;
   display: flex; flex-direction: column;
-  background-image:
-    linear-gradient(rgba(77, 166, 255, 0.14) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(77, 166, 255, 0.14) 1px, transparent 1px);
-  background-size: 24px 24px; background-attachment: local;
+  background: transparent;
 }
 .page-inner::-webkit-scrollbar { display: none; }
-
-.page.ruled .page-inner {
-  background-image: linear-gradient(transparent 31px, rgba(77, 140, 255, 0.34) 32px);
-  background-size: 100% 32px; background-attachment: local;
-}
 
 .page-inner.turn-fwd { animation: turnFwd 0.55s cubic-bezier(0.4, 0, 0.2, 1); }
 .page-inner.turn-back { animation: turnBack 0.55s cubic-bezier(0.4, 0, 0.2, 1); }
@@ -151,7 +207,7 @@ body {
   100% { opacity: 1; transform: translateX(0) scale(1); }
 }
 
-/* Номер страницы (правый нижний угол) */
+/* Номер страницы */
 .page-number {
   position: absolute; bottom: 8px; right: 12px; z-index: 6;
   font-family: 'Bad Script', cursive; font-size: 1rem; font-weight: 700;
@@ -159,6 +215,39 @@ body {
   padding: 1px 8px 2px; border-radius: 8px;
   pointer-events: none; user-select: none;
 }
+
+/* Цвета на доске */
+.page.board .page-inner { color: #f4f9f4; }
+.page.board h1,
+.page.board .subtitle { color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,0.3); }
+.page.board .list-btn {
+  background: rgba(255,255,255,0.92);
+  color: #1e3a5f;
+  border-color: #cfe8d8;
+  box-shadow: 0 4px 0 #1d4a30;
+}
+.page.board .list-btn:hover {
+  background: #fff;
+  border-color: #1eb5ac;
+  transform: translateX(4px);
+  box-shadow: 0 5px 0 #1d4a30;
+}
+.page.board .list-btn .icon { background: #eefafa; }
+.page.board .nav-btn {
+  background: rgba(255,255,255,0.15);
+  border-color: rgba(255,255,255,0.4);
+  color: #fff;
+}
+.page.board .nav-btn:hover { background: rgba(255,255,255,0.25); }
+.page.board .nav-btn.home-btn {
+  background: rgba(255,210,63,0.9);
+  border-color: #ffd24d;
+  color: #3a2a00;
+}
+.page.board .page-number { color: #fff; background: rgba(0,0,0,0.25); }
+
+/* Цвета на природе */
+.page.nature .page-number { color: #1e3a5f; background: rgba(255,255,255,0.6); }
 
 /* Обложка */
 .page-inner.cover {
@@ -396,6 +485,10 @@ h1 { font-size: 1.65rem; font-weight: 900; color: #1f4b8f; margin-bottom: 4px; }
   .page-number { bottom: 6px; right: 10px; font-size: 0.95rem; }
   .task-text { font-size: 1rem; }
   .quiz-question { font-size: 1.02rem; margin: 4px 0 16px; }
+
+  .page.board::before { border-width: 8px; border-radius: 8px; }
+  .ns { font-size: 1.6rem; }
+  .ns5, .ns6 { font-size: 1.2rem; }
 }
 
 /* ПК / интерактивная доска */
@@ -413,8 +506,17 @@ h1 { font-size: 1.65rem; font-weight: 900; color: #1f4b8f; margin-bottom: 4px; }
 
   .page { border-radius: 16px; }
   .page::after { left: 54px; width: 3px; }
-  .page-inner { padding: 34px 40px 56px 74px; background-size: 32px 32px; }
-  .page.ruled .page-inner { background-image: linear-gradient(transparent 41px, rgba(77, 140, 255, 0.34) 42px); background-size: 100% 42px; }
+  .page::before { background-size: 32px 32px; }
+  .page.ruled::before { background-image: linear-gradient(transparent 41px, rgba(77, 140, 255, 0.34) 42px); background-size: 100% 42px; }
+  .page-inner { padding: 34px 40px 56px 74px; }
+
+  .page.board::before { border-width: 16px; border-radius: 16px; }
+  .ns { font-size: 3.2rem; }
+  .ns5, .ns6 { font-size: 2.4rem; }
+  .ns1 { left: 18px; }
+  .ns2 { right: 20px; }
+  .ns3 { left: 24px; }
+  .ns4 { right: 18px; }
 
   .page-number { bottom: 14px; right: 24px; font-size: 1.4rem; padding: 2px 12px 3px; }
 
