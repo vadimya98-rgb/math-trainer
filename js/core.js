@@ -1,5 +1,5 @@
 // ==========================================================
-// ЯДРО · книга, навигация, проверка (v16)
+// ЯДРО · книга, навигация, проверка (с авто-версией)
 // ==========================================================
 
 function isCorrect(input, expected) {
@@ -95,13 +95,23 @@ const pageNumberEl = document.getElementById('page-number');
 const soundBtn = document.getElementById('sound-toggle');
 let animating = false;
 
+function updateSoundBadge() {
+  const b = document.getElementById('sound-toggle');
+  if (!b) return;
+  const icon = state.soundOn ? '🔊' : '🔇';
+  const v = b.dataset.version;
+  b.textContent = v ? `${icon} v${v}` : icon;
+}
+window.updateSoundBadge = updateSoundBadge;
+
 if (soundBtn) {
   soundBtn.addEventListener('click', () => {
     state.soundOn = !state.soundOn;
-    soundBtn.textContent = `${state.soundOn ? '🔊' : '🔇'} v16 · ПК`;
+    updateSoundBadge();
     if (state.soundOn) playCorrect();
   });
 }
+updateSoundBadge();
 
 function applyPaperStyle() {
   const isRussian = state.subject && state.subject.id === 'russian';
