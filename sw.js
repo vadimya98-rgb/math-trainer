@@ -10,6 +10,7 @@ const ASSETS = [
   './style.css',
   './js/math.js',
   './js/russian.js',
+  './js/world.js',
   './js/core.js',
   './manifest.json',
   './icon.svg',
@@ -17,7 +18,6 @@ const ASSETS = [
 
 const FONT_CSS = 'https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Bad+Script:wght@500;600;700&display=swap';
 
-// Находит все кэши «workbook-*», сортирует по номеру версии (по убыванию)
 async function listWorkbookCaches() {
   const keys = await caches.keys();
   return keys
@@ -174,7 +174,6 @@ self.addEventListener('fetch', (event) => {
   event.respondWith((async () => {
     const cache = await openActiveCache();
 
-    // HTML — сначала сеть (с таймаутом), потом кэш
     if (isHTML) {
       try {
         const controller = new AbortController();
@@ -192,7 +191,6 @@ self.addEventListener('fetch', (event) => {
       catch (e) { return new Response('Офлайн', { status: 503 }); }
     }
 
-    // Ассеты — cache-first + фоновая ревалидация
     const cached = await cache.match(req, { ignoreVary: true });
     if (cached) {
       event.waitUntil((async () => {
