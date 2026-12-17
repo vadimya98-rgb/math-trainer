@@ -1,5 +1,5 @@
 // ==========================================================
-// ЯДРО · книга, навигация, проверка (v18)
+// ЯДРО · книга, навигация, проверка (v19)
 // ==========================================================
 
 function isCorrect(input, expected) {
@@ -15,14 +15,9 @@ function formatNumber(n, isDecimal) {
   return String(rounded).replace('.', ',');
 }
 
-// ---------- Звуки ----------
 let audioCtx = null;
-
 function getAudio() {
-  if (audioCtx) {
-    if (audioCtx.state === 'suspended') audioCtx.resume();
-    return audioCtx;
-  }
+  if (audioCtx) { if (audioCtx.state === 'suspended') audioCtx.resume(); return audioCtx; }
   const Ctx = window.AudioContext || window.webkitAudioContext;
   if (!Ctx) return null;
   try { audioCtx = new Ctx(); } catch (e) { return null; }
@@ -33,15 +28,9 @@ function playCorrect() {
   if (!state.soundOn) return;
   const ctx = getAudio(); if (!ctx) return;
   const now = ctx.currentTime;
-  const notes = [
-    { f: 1046.5, t: 0.00, d: 0.14, g: 0.22 },
-    { f: 1568.0, t: 0.09, d: 0.30, g: 0.20 },
-  ];
-  notes.forEach(({ f, t, d, g }) => {
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.type = 'sine';
-    osc.frequency.setValueAtTime(f, now + t);
+  [{ f: 1046.5, t: 0.00, d: 0.14, g: 0.22 }, { f: 1568.0, t: 0.09, d: 0.30, g: 0.20 }].forEach(({ f, t, d, g }) => {
+    const osc = ctx.createOscillator(); const gain = ctx.createGain();
+    osc.type = 'sine'; osc.frequency.setValueAtTime(f, now + t);
     gain.gain.setValueAtTime(0.0001, now + t);
     gain.gain.exponentialRampToValueAtTime(g, now + t + 0.02);
     gain.gain.exponentialRampToValueAtTime(0.0001, now + t + d);
@@ -54,8 +43,7 @@ function playWrong() {
   if (!state.soundOn) return;
   const ctx = getAudio(); if (!ctx) return;
   const now = ctx.currentTime;
-  const osc = ctx.createOscillator();
-  const gain = ctx.createGain();
+  const osc = ctx.createOscillator(); const gain = ctx.createGain();
   osc.type = 'triangle';
   osc.frequency.setValueAtTime(260, now);
   osc.frequency.exponentialRampToValueAtTime(110, now + 0.36);
@@ -66,18 +54,14 @@ function playWrong() {
   osc.start(now); osc.stop(now + 0.44);
 }
 
-// ---------- Автосбор предметов ----------
 const SUBJECTS = Object.keys(window)
   .filter(k => k.endsWith('_SUBJECT'))
   .map(k => window[k])
   .filter(s => s && s.id && s.topics);
 
 const TOPICS_BY_SUBJECT = {};
-SUBJECTS.forEach(subj => {
-  TOPICS_BY_SUBJECT[subj.id] = subj.topics;
-});
+SUBJECTS.forEach(subj => { TOPICS_BY_SUBJECT[subj.id] = subj.topics; });
 
-// ---------- Состояние ----------
 const state = {
   view: 'cover',
   subject: null,
@@ -96,38 +80,52 @@ const pageInner = document.getElementById('page-inner');
 const pageEl = document.getElementById('page');
 const pageNumberEl = document.getElementById('page-number');
 const soundBtn = document.getElementById('sound-toggle');
-let animating = false;
 
 if (soundBtn) {
   soundBtn.addEventListener('click', () => {
     state.soundOn = !state.soundOn;
-    soundBtn.textContent = `${state.soundOn ? '🔊' : '🔇'} v18 · ПК`;
+    soundBtn.textContent = `${state.soundOn ? '🔊' : '🔇'} v19 · ПК`;
     if (state.soundOn) playCorrect();
   });
 }
+
+/* Делегирование кликов — один обработчик на всё */
+pageInner.addEventListener('click', (e) => {
+  const listBtn = e.target.closest('.list-btn');
+  if (listBtn) {
+    if (listBtn.dataset.subject) {
+      const subj = SUBJECTS.find(s => s.id === listBtn.dataset.subject);
+      if (subj) { state.subject = subj; goTo(renderGrade, 'forward'); }
+    } else if (listBtn.dataset.topic) {
+      const byGrade = TOPICS_BY_SUBJECT[state.subject && state.subject.id] || {};
+      const topics = byGrade[state.grade] || [];
+      const topic = topics.find(t => t.id === listBtn.dataset.topic);
+      if (topic) startTopic(topic);
+    }
+    return;
+  }
+  const gradeBtn = e.target.closest('.grade-btn');
+  if (gradeBtn) {
+    state.grade = Number(gradeBtn.dataset.grade);
+    goTo(renderTopics, 'forward');
+  }
+});
 
 function applyPaperStyle() {
   pageEl.classList.remove('board', 'ruled', 'nature', 'nature-stickers');
   const view = state.view;
   const subjId = state.subject ? state.subject.id : null;
-
-  if (view === 'subject') {
-    pageEl.classList.add('board');
-    return;
-  }
-
+  if (view === 'subject') { pageEl.classList.add('board'); return; }
   if (view === 'grade') {
     if (subjId === 'world') pageEl.classList.add('nature');
     else pageEl.classList.add('board');
     return;
   }
-
   if (view === 'topics') {
     if (subjId === 'russian') pageEl.classList.add('ruled');
     else if (subjId === 'world') pageEl.classList.add('nature');
     return;
   }
-
   if (view === 'exercise' || view === 'result') {
     if (subjId === 'russian') pageEl.classList.add('ruled');
     else if (subjId === 'world') pageEl.classList.add('nature-stickers');
@@ -138,13 +136,21 @@ function setPageNumber(text) {
   if (pageNumberEl) pageNumberEl.textContent = text;
 }
 
+let goSeq = 0;
 function goTo(renderFn, direction = 'forward') {
-  if (animating) return;
-  animating = true;
+  const seq = ++goSeq;
   const cls = direction === 'forward' ? 'turn-fwd' : 'turn-back';
+  pageInner.classList.remove('turn-fwd', 'turn-back');
   pageInner.classList.add(cls);
-  setTimeout(() => { renderFn(); pageInner.scrollTop = 0; }, 250);
-  setTimeout(() => { pageInner.classList.remove(cls); animating = false; }, 560);
+  setTimeout(() => {
+    if (seq !== goSeq) return;
+    renderFn();
+    pageInner.scrollTop = 0;
+  }, 120);
+  setTimeout(() => {
+    if (seq !== goSeq) return;
+    pageInner.classList.remove(cls);
+  }, 380);
 }
 
 function navBar(backLabel, backFn) {
@@ -160,7 +166,10 @@ function navBar(backLabel, backFn) {
 }
 
 function buildTasksFromPool(poolFn) {
-  const pool = poolFn();
+  let pool = [];
+  try { pool = poolFn() || []; } catch (e) { console.warn('pool error', e); pool = []; }
+  pool = pool.filter(Boolean);
+  if (!pool.length) return [];
   const result = [];
   while (result.length < state.totalTasks) {
     const shuffled = pool.slice().sort(() => Math.random() - 0.5);
@@ -174,9 +183,8 @@ function buildTasksFromPool(poolFn) {
 
 function generateTasksForTopic(topic) {
   if (!topic) return [];
-  if (typeof topic.pool === 'function') {
-    return buildTasksFromPool(topic.pool);
-  }
+  if (typeof topic.pool === 'function') return buildTasksFromPool(topic.pool);
+  if (Array.isArray(topic.pool)) return buildTasksFromPool(() => topic.pool);
   if (typeof topic.gen === 'function') {
     return Array.from({ length: state.totalTasks }, () => topic.gen());
   }
@@ -204,9 +212,7 @@ function renderCover() {
   document.getElementById('open-btn').addEventListener('click', () => goTo(renderSubject, 'forward'));
 }
 
-function coverSvg() {
-  return `
-  <svg viewBox="0 0 360 340" xmlns="http://www.w3.org/2000/svg">
+function coverSvg() { return `<svg viewBox="0 0 360 340" xmlns="http://www.w3.org/2000/svg">
     <path d="M45 60 Q90 90 70 135 T115 195" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="6 7" stroke-linecap="round" opacity=".75"/>
     <path d="M295 35 Q325 55 315 85" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="6 7" stroke-linecap="round" opacity=".75"/>
     <rect x="115" y="14" width="28" height="28" rx="4" fill="none" stroke="#fff" stroke-width="3" transform="rotate(-12 129 28)" opacity=".7"/>
@@ -278,9 +284,7 @@ function coverSvg() {
       <path d="M0 52 L58 52 L58 0 Z" fill="#ffd83d" stroke="#fff" stroke-width="4" stroke-linejoin="round"/>
       <path d="M16 44 L46 44 L46 14 Z" fill="#12928b"/>
     </g>
-  </svg>
-  `;
-}
+  </svg>`; }
 
 function renderSubject() {
   state.view = 'subject';
@@ -289,7 +293,6 @@ function renderSubject() {
   pageInner.classList.remove('cover');
   pageInner.innerHTML = '';
   pageInner.appendChild(navBar(null, null));
-
   const content = document.createElement('div');
   content.innerHTML = `
     <h1>Выбери предмет</h1>
@@ -304,13 +307,6 @@ function renderSubject() {
     </div>
   `;
   pageInner.appendChild(content);
-
-  content.querySelectorAll('.list-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      state.subject = SUBJECTS.find(s => s.id === btn.dataset.subject);
-      goTo(renderGrade, 'forward');
-    });
-  });
 }
 
 function renderGrade() {
@@ -320,27 +316,15 @@ function renderGrade() {
   pageInner.classList.remove('cover');
   pageInner.innerHTML = '';
   pageInner.appendChild(navBar('К предметам', renderSubject));
-
   const content = document.createElement('div');
   content.innerHTML = `
     <h1>${state.subject.name}</h1>
     <p class="subtitle">Выбери класс</p>
     <div class="grade-grid">
-      ${[1, 2, 3, 4].map(g => `
-        <button class="grade-btn" data-grade="${g}">
-          ${g}<small>класс</small>
-        </button>
-      `).join('')}
+      ${[1,2,3,4].map(g => `<button class="grade-btn" data-grade="${g}">${g}<small>класс</small></button>`).join('')}
     </div>
   `;
   pageInner.appendChild(content);
-
-  content.querySelectorAll('.grade-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      state.grade = Number(btn.dataset.grade);
-      goTo(renderTopics, 'forward');
-    });
-  });
 }
 
 function renderTopics() {
@@ -350,10 +334,8 @@ function renderTopics() {
   pageInner.classList.remove('cover');
   pageInner.innerHTML = '';
   pageInner.appendChild(navBar('К классам', renderGrade));
-
-  const byGrade = TOPICS_BY_SUBJECT[state.subject.id] || {};
+  const byGrade = TOPICS_BY_SUBJECT[state.subject && state.subject.id] || {};
   const topics = byGrade[state.grade] || [];
-
   const content = document.createElement('div');
   content.innerHTML = `
     <h1>${state.grade} класс · ${state.subject.name}</h1>
@@ -368,18 +350,13 @@ function renderTopics() {
     </div>
   `;
   pageInner.appendChild(content);
-
-  content.querySelectorAll('.list-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const topic = topics.find(t => t.id === btn.dataset.topic);
-      if (topic) startTopic(topic);
-    });
-  });
 }
 
 function startTopic(topic) {
+  if (!topic) return;
   state.topic = topic;
   state.tasks = generateTasksForTopic(topic);
+  if (!state.tasks.length) { console.warn('Нет заданий для темы', topic.id); return; }
   state.taskIndex = 0;
   state.score = 0;
   state.results = [];
@@ -394,9 +371,7 @@ function renderExercise() {
   pageInner.classList.remove('cover');
   pageInner.innerHTML = '';
   pageInner.appendChild(navBar('К темам', renderTopics));
-
   const task = state.tasks[state.taskIndex];
-
   const dots = state.tasks.map((_, i) => {
     let cls = 'dot';
     if (i === state.taskIndex) cls += ' active';
@@ -404,9 +379,7 @@ function renderExercise() {
     else if (state.results[i] === false) cls += ' done wrong';
     return `<span class="${cls}"></span>`;
   }).join('');
-
   const box = document.createElement('div');
-
   if (task.type === 'math') {
     if (task.taskText) {
       box.innerHTML = `
@@ -414,13 +387,11 @@ function renderExercise() {
         <div class="exercise">
           <div class="task-hint">Введи ответ числом</div>
           <div class="task-text">${task.taskText}</div>
-          <input type="text" class="answer-input" id="answer-input"
-                 inputmode="decimal" autocomplete="off">
+          <input type="text" class="answer-input" id="answer-input" inputmode="decimal" autocomplete="off">
           <div><button class="check-btn" id="check-btn">Проверить</button></div>
           <div class="feedback" id="feedback"></div>
           <div class="actions" id="next-actions"></div>
-        </div>
-      `;
+        </div>`;
     } else {
       const isDec = Boolean(task.isDecimal);
       const aStr = formatNumber(task.a, isDec);
@@ -429,19 +400,13 @@ function renderExercise() {
         <div class="progress-dots">${dots}</div>
         <div class="exercise">
           <div class="equation">
-            <span>${aStr}</span>
-            <span class="op">${task.op}</span>
-            <span>${bStr}</span>
-            <span class="op">=</span>
-            <span class="q-mark" id="q-mark">?</span>
+            <span>${aStr}</span><span class="op">${task.op}</span><span>${bStr}</span><span class="op">=</span><span class="q-mark" id="q-mark">?</span>
           </div>
-          <input type="text" class="answer-input" id="answer-input"
-                 inputmode="decimal" autocomplete="off">
+          <input type="text" class="answer-input" id="answer-input" inputmode="decimal" autocomplete="off">
           <div><button class="check-btn" id="check-btn">Проверить</button></div>
           <div class="feedback" id="feedback"></div>
           <div class="actions" id="next-actions"></div>
-        </div>
-      `;
+        </div>`;
     }
   } else if (task.type === 'quiz') {
     const isWide = task.options.some(o => String(o).length > 5);
@@ -450,14 +415,11 @@ function renderExercise() {
       <div class="exercise">
         <div class="quiz-question">${task.question}</div>
         <div class="choice-grid ${isWide ? 'wide' : ''}">
-          ${task.options.map((opt, i) => `
-            <button class="choice-btn" data-index="${i}">${opt}</button>
-          `).join('')}
+          ${task.options.map((opt, i) => `<button class="choice-btn" data-index="${i}">${opt}</button>`).join('')}
         </div>
         <div class="feedback" id="feedback"></div>
         <div class="actions" id="next-actions"></div>
-      </div>
-    `;
+      </div>`;
   } else {
     const isWide = task.options.some(o => String(o).length > 5);
     box.innerHTML = `
@@ -466,25 +428,18 @@ function renderExercise() {
         <div class="word-prompt">${task.prompt}</div>
         ${task.word ? `<div class="word-display">${task.word}</div>` : ''}
         <div class="choice-grid ${isWide ? 'wide' : ''}">
-          ${task.options.map((opt, i) => `
-            <button class="choice-btn" data-index="${i}">${opt || '—'}</button>
-          `).join('')}
+          ${task.options.map((opt, i) => `<button class="choice-btn" data-index="${i}">${opt || '—'}</button>`).join('')}
         </div>
         <div class="feedback" id="feedback"></div>
         <div class="actions" id="next-actions"></div>
-      </div>
-    `;
+      </div>`;
   }
-
   pageInner.appendChild(box);
-
   if (task.type === 'math') {
     const input = document.getElementById('answer-input');
     input.focus();
     document.getElementById('check-btn').addEventListener('click', onCheckMath);
-    input.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') onCheckMath();
-    });
+    input.addEventListener('keydown', (e) => { if (e.key === 'Enter') onCheckMath(); });
   } else {
     box.querySelectorAll('.choice-btn').forEach(btn => {
       btn.addEventListener('click', () => onCheckChoice(Number(btn.dataset.index)));
@@ -511,37 +466,15 @@ function onCheckMath() {
   const qMark = document.getElementById('q-mark');
   const task = state.tasks[state.taskIndex];
   const isDec = Boolean(task.isDecimal);
-
-  if (!input.value.trim()) {
-    feedback.textContent = 'Введи ответ 🙂';
-    feedback.className = 'feedback';
-    input.focus();
-    return;
-  }
-
+  if (!input.value.trim()) { feedback.textContent = 'Введи ответ 🙂'; feedback.className = 'feedback'; input.focus(); return; }
   const ok = isCorrect(input.value, task.answer);
   state.checked = true;
   state.results[state.taskIndex] = ok;
   checkBtn.disabled = true;
   input.disabled = true;
-
-  if (ok) {
-    state.score++;
-    input.classList.add('correct');
-    feedback.textContent = '✓ Верно! Молодец!';
-    feedback.className = 'feedback correct';
-    playCorrect();
-  } else {
-    input.classList.add('wrong');
-    feedback.textContent = `✗ Правильный ответ: ${formatNumber(task.answer, isDec)}`;
-    feedback.className = 'feedback wrong';
-    playWrong();
-  }
-
-  if (qMark) {
-    qMark.textContent = formatNumber(task.answer, isDec);
-    qMark.classList.add('revealed');
-  }
+  if (ok) { state.score++; input.classList.add('correct'); feedback.textContent = '✓ Верно! Молодец!'; feedback.className = 'feedback correct'; playCorrect(); }
+  else { input.classList.add('wrong'); feedback.textContent = `✗ Правильный ответ: ${formatNumber(task.answer, isDec)}`; feedback.className = 'feedback wrong'; playWrong(); }
+  if (qMark) { qMark.textContent = formatNumber(task.answer, isDec); qMark.classList.add('revealed'); }
   updateDotsAndNext(ok);
 }
 
@@ -550,52 +483,26 @@ function onCheckChoice(selectedIndex) {
   const task = state.tasks[state.taskIndex];
   const feedback = document.getElementById('feedback');
   const ok = selectedIndex === task.correctIndex;
-
   state.checked = true;
   state.results[state.taskIndex] = ok;
-
   const btns = pageInner.querySelectorAll('.choice-btn');
-  btns.forEach((b, i) => {
-    b.disabled = true;
-    if (i === task.correctIndex) b.classList.add('correct');
-    if (i === selectedIndex && !ok) b.classList.add('wrong');
-  });
-
-  if (ok) {
-    state.score++;
-    feedback.textContent = '✓ Верно! Молодец!';
-    feedback.className = 'feedback correct';
-    playCorrect();
-  } else {
-    feedback.textContent = `✗ Правильный ответ: ${task.options[task.correctIndex]}`;
-    feedback.className = 'feedback wrong';
-    playWrong();
-  }
-
+  btns.forEach((b, i) => { b.disabled = true; if (i === task.correctIndex) b.classList.add('correct'); if (i === selectedIndex && !ok) b.classList.add('wrong'); });
+  if (ok) { state.score++; feedback.textContent = '✓ Верно! Молодец!'; feedback.className = 'feedback correct'; playCorrect(); }
+  else { feedback.textContent = `✗ Правильный ответ: ${task.options[task.correctIndex]}`; feedback.className = 'feedback wrong'; playWrong(); }
   updateDotsAndNext(ok);
 }
 
 function updateDotsAndNext(ok) {
   const dots = pageInner.querySelectorAll('.dot');
-  if (dots[state.taskIndex]) {
-    dots[state.taskIndex].classList.remove('active');
-    dots[state.taskIndex].classList.add('done');
-    if (!ok) dots[state.taskIndex].classList.add('wrong');
-  }
-
+  if (dots[state.taskIndex]) { dots[state.taskIndex].classList.remove('active'); dots[state.taskIndex].classList.add('done'); if (!ok) dots[state.taskIndex].classList.add('wrong'); }
   const actions = document.getElementById('next-actions');
   const isLast = state.taskIndex === state.totalTasks - 1;
   const nextBtn = document.createElement('button');
   nextBtn.className = 'check-btn';
   nextBtn.textContent = isLast ? 'Показать результат' : 'Далее →';
   nextBtn.addEventListener('click', () => {
-    if (isLast) {
-      goTo(renderResult, 'forward');
-    } else {
-      state.taskIndex++;
-      state.checked = false;
-      goTo(renderExercise, 'forward');
-    }
+    if (isLast) goTo(renderResult, 'forward');
+    else { state.taskIndex++; state.checked = false; goTo(renderExercise, 'forward'); }
   });
   actions.appendChild(nextBtn);
   nextBtn.focus();
@@ -608,16 +515,11 @@ function renderResult() {
   pageInner.classList.remove('cover');
   pageInner.innerHTML = '';
   pageInner.appendChild(navBar('К темам', renderTopics));
-
-  const total = state.totalTasks;
-  const score = state.score;
-  const pct = Math.round((score / total) * 100);
-
+  const total = state.totalTasks; const score = state.score; const pct = Math.round((score / total) * 100);
   let emoji = '💪', msg = 'Попробуй ещё раз — всё получится!';
   if (score === total) { emoji = '🏆'; msg = 'Идеально! Все ответы верные!'; }
   else if (pct >= 80) { emoji = '🌟'; msg = 'Отличный результат!'; }
   else if (pct >= 50) { emoji = '👍'; msg = 'Неплохо, но есть куда расти!'; }
-
   const box = document.createElement('div');
   box.innerHTML = `
     <div class="result-screen">
@@ -629,22 +531,14 @@ function renderResult() {
         <button class="check-btn" id="retry-btn">Ещё раз</button>
         <button class="nav-btn" id="to-topics-btn" style="padding:12px 20px;">Другая тема</button>
       </div>
-    </div>
-  `;
+    </div>`;
   pageInner.appendChild(box);
-
   document.getElementById('retry-btn').addEventListener('click', () => {
     state.tasks = generateTasksForTopic(state.topic);
-    state.taskIndex = 0;
-    state.score = 0;
-    state.results = [];
-    state.checked = false;
+    state.taskIndex = 0; state.score = 0; state.results = []; state.checked = false;
     goTo(renderExercise, 'forward');
   });
-  document.getElementById('to-topics-btn').addEventListener('click', () => {
-    goTo(renderTopics, 'back');
-  });
+  document.getElementById('to-topics-btn').addEventListener('click', () => goTo(renderTopics, 'back'));
 }
 
-// Старт
 renderCover();
