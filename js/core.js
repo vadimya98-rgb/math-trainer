@@ -146,9 +146,22 @@ if (soundBtn) {
 updateSoundBadge(APP_VERSION);
 
 function applyPaperStyle() {
-  const isRussian = state.subject && state.subject.id === 'russian';
-  const showRuled = isRussian && ['grade', 'topics', 'exercise', 'result'].includes(state.view);
-  pageEl.classList.toggle('ruled', showRuled);
+    const isRussian = state.subject && state.subject.id === 'russian';
+    const isWorld = state.subject && state.subject.id === 'world';
+    
+    pageEl.classList.remove('ruled', 'board-bg', 'world-bg', 'world-exercise');
+    
+    if (state.view === 'subject') {
+        pageEl.classList.add('board-bg');
+    } else if (isWorld) {
+        if (state.view === 'exercise') {
+            pageEl.classList.add('world-exercise');
+        } else if (['grade', 'topics', 'result'].includes(state.view)) {
+            pageEl.classList.add('world-bg');
+        }
+    } else if (isRussian && ['grade', 'topics', 'exercise', 'result'].includes(state.view)) {
+        pageEl.classList.add('ruled');
+    }
 }
 
 function setPageNumber(text) {
