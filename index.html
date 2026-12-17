@@ -10,10 +10,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Bad+Script&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=10">
+  <link rel="stylesheet" href="style.css?v=11">
 </head>
 <body>
-  <button class="version-badge" id="sound-toggle" title="Включить / выключить звук">🔊 v10 · ПК</button>
+  <button class="version-badge" id="sound-toggle" title="Включить / выключить звук">🔊 v11 · ПК</button>
   <div class="stage">
     <div class="workbook" id="workbook">
       <div class="spine"></div>
@@ -25,6 +25,10 @@
       </div>
     </div>
   </div>
-  <script src="app.js?v=10"></script>
+
+  <!-- Сначала предметы, потом ядро -->
+  <script src="js/math.js?v=11"></script>
+  <script src="js/russian.js?v=11"></script>
+  <script src="js/core.js?v=11"></script>
 </body>
 </html>
