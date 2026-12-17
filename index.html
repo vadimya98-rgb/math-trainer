@@ -13,16 +13,24 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Bad+Script:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=16">
+  <link rel="stylesheet" href="style.css?v=17">
 </head>
 <body>
-  <button class="version-badge" id="sound-toggle" title="Включить / выключить звук">🔊 v20 · ПК</button>
+  <button class="version-badge" id="sound-toggle" title="Включить / выключить звук">🔊 v17 · ПК</button>
   <div class="stage">
     <div class="workbook" id="workbook">
       <div class="spine"></div>
       <div class="cover-ribbon"></div>
       <div class="cover-tape"></div>
       <div class="page" id="page">
+        <div class="nature-stickers">
+          <span class="ns ns1">🌍</span>
+          <span class="ns ns2">🦊</span>
+          <span class="ns ns3">🌿</span>
+          <span class="ns ns4">🐦</span>
+          <span class="ns ns5">🍃</span>
+          <span class="ns ns6">🐾</span>
+        </div>
         <div class="page-inner" id="page-inner"></div>
         <div class="page-number" id="page-number"></div>
       </div>
@@ -30,41 +38,16 @@
   </div>
 
   <!-- Сначала предметы, потом ядро -->
-<script src="js/math.js"></script>
-<script src="js/russian.js"></script>
-<script src="js/world.js"></script>
-<script src="js/core.js"></script>
+  <script src="js/math.js?v=17"></script>
+  <script src="js/russian.js?v=17"></script>
+  <script src="js/world.js?v=17"></script>
+  <script src="js/core.js?v=17"></script>
 
-
-  <!-- Офлайн-режим + автообновления -->
+  <!-- Офлайн-режим (Service Worker) -->
   <script>
     (function () {
       if (!('serviceWorker' in navigator)) return;
-
       const hadController = !!navigator.serviceWorker.controller;
-
-      window.addEventListener('load', async () => {
-        try {
-          const reg = await navigator.serviceWorker.register('./sw.js', {
-            updateViaCache: 'none',
-          });
-
-          const check = () => reg.update().catch(() => {});
-          window.addEventListener('online', check);
-          document.addEventListener('visibilitychange', () => {
-            if (!document.hidden) check();
-          });
-          setInterval(check, 10 * 60 * 1000);
-        } catch (e) {
-          console.warn('SW register:', e);
-        }
-      });
-
-      navigator.serviceWorker.addEventListener('message', (event) => {
-        if (event.data && event.data.type === 'SW_UPDATED' && hadController) {
-          showUpdateBanner();
-        }
-      });
 
       function showUpdateBanner() {
         if (document.getElementById('sw-update-banner')) return;
@@ -72,22 +55,31 @@
         b.id = 'sw-update-banner';
         b.textContent = '🔄 Доступно обновление · Обновить';
         Object.assign(b.style, {
-          position: 'fixed',
-          right: '12px',
-          bottom: '12px',
-          zIndex: 10000,
-          background: '#1eb5ac',
-          color: '#fff',
-          border: '2px solid #fff',
-          borderRadius: '999px',
-          padding: '8px 14px',
+          position: 'fixed', right: '12px', bottom: '12px', zIndex: 10000,
+          background: '#1eb5ac', color: '#fff', border: '2px solid #fff',
+          borderRadius: '999px', padding: '8px 14px',
           font: '700 0.9rem Nunito, system-ui, sans-serif',
-          boxShadow: '0 6px 18px rgba(0,0,0,.35)',
-          cursor: 'pointer',
+          boxShadow: '0 6px 18px rgba(0,0,0,.35)', cursor: 'pointer',
         });
         b.addEventListener('click', () => location.reload());
         document.body.appendChild(b);
       }
+
+      window.addEventListener('load', async () => {
+        try {
+          const reg = await navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' });
+          const check = () => reg.update().catch(() => {});
+          window.addEventListener('online', check);
+          document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });
+          setInterval(check, 30 * 60 * 1000);
+        } catch (e) { console.warn('SW register:', e); }
+      });
+
+      navigator.serviceWorker.addEventListener('message', (event) => {
+        if (event.data && event.data.type === 'SW_UPDATED' && hadController) {
+          showUpdateBanner();
+        }
+      });
     })();
   </script>
 </body>
