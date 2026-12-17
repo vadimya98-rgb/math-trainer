@@ -67,7 +67,7 @@ function playWrong() {
 }
 
 // ---------- Сборка предметов из файлов ----------
-const SUBJECTS = [window.MATH_SUBJECT, window.RUSSIAN_SUBJECT];
+const SUBJECTS = [window.MATH_SUBJECT, window.RUSSIAN_SUBJECT].filter(Boolean);
 
 const TOPICS_BY_SUBJECT = {};
 SUBJECTS.forEach(subj => {
@@ -98,7 +98,7 @@ let animating = false;
 if (soundBtn) {
   soundBtn.addEventListener('click', () => {
     state.soundOn = !state.soundOn;
-    soundBtn.textContent = `${state.soundOn ? '🔊' : '🔇'} v11 · ПК`;
+    soundBtn.textContent = `${state.soundOn ? '🔊' : '🔇'} v12 · ПК`;
     if (state.soundOn) playCorrect();
   });
 }
@@ -378,7 +378,6 @@ function renderExercise() {
 
   if (task.type === 'math') {
     if (task.taskText) {
-      // Текстовая задача
       box.innerHTML = `
         <div class="progress-dots">${dots}</div>
         <div class="exercise">
@@ -392,7 +391,6 @@ function renderExercise() {
         </div>
       `;
     } else {
-      // Пример
       const isDec = Boolean(task.isDecimal);
       const aStr = formatNumber(task.a, isDec);
       const bStr = formatNumber(task.b, isDec);
