@@ -2,6 +2,18 @@
 // ЯДРО · книга, навигация, проверка (v16)
 // ==========================================================
 
+const APP_VERSION = '16';
+
+// Глобальная функция перемешивания (нужна для russian.js и world.js)
+window.shuffle = function(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+};
+
 function isCorrect(input, expected) {
   const s = String(input).trim().replace(',', '.').replace(/\s/g, '');
   if (s === '') return false;
@@ -66,8 +78,18 @@ function playWrong() {
   osc.start(now); osc.stop(now + 0.44);
 }
 
-// ---------- Сборка предметов из файлов ----------
-const SUBJECTS = [window.MATH_SUBJECT, window.RUSSIAN_SUBJECT].filter(Boolean);
+// ---------- Автосбор предметов из файлов ----------
+const SUBJECT_ORDER = ['math', 'russian', 'world'];
+
+const SUBJECTS = Object.keys(window)
+  .filter(k => k.endsWith('_SUBJECT'))
+  .map(k => window[k])
+  .filter(s => s && s.id && s.topics)
+  .sort((a, b) => {
+    const ia = SUBJECT_ORDER.indexOf(a.id);
+    const ib = SUBJECT_ORDER.indexOf(b.id);
+    return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
+  });
 
 const TOPICS_BY_SUBJECT = {};
 SUBJECTS.forEach(subj => {
@@ -95,13 +117,33 @@ const pageNumberEl = document.getElementById('page-number');
 const soundBtn = document.getElementById('sound-toggle');
 let animating = false;
 
+function updateSoundBadge(version) {
+  const b = document.getElementById('sound-toggle');
+  if (!b) return;
+  if (version) b.dataset.version = version;
+  const icon = state.soundOn ? '🔊' : '🔇';
+  const v = b.dataset.version || APP_VERSION;
+  b.textContent = `${icon} v${v}`;
+}
+window.updateSoundBadge = updateSoundBadge;
+
+// Слушаем версию от Service Worker
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.addEventListener('message', (event) => {
+    if (event.data && event.data.version) {
+      updateSoundBadge(event.data.version);
+    }
+  });
+}
+
 if (soundBtn) {
   soundBtn.addEventListener('click', () => {
     state.soundOn = !state.soundOn;
-    soundBtn.textContent = `${state.soundOn ? '🔊' : '🔇'} v16 · ПК`;
+    updateSoundBadge();
     if (state.soundOn) playCorrect();
   });
 }
+updateSoundBadge(APP_VERSION);
 
 function applyPaperStyle() {
   const isRussian = state.subject && state.subject.id === 'russian';
@@ -167,7 +209,7 @@ function renderCover() {
       <div class="cover-grade">1–5 класс</div>
       <div class="cover-title">Тетрадь-тренажёр</div>
       <div class="cover-divider"></div>
-      <div class="cover-subtitle">Математика и русский язык<br>для начальной школы</div>
+      <div class="cover-subtitle">Математика, русский язык<br>и окружающий мир</div>
     </div>
     <div class="cover-art">${coverSvg()}</div>
     <button class="open-btn" id="open-btn">Открыть тетрадь <span>→</span></button>
@@ -177,7 +219,7 @@ function renderCover() {
 
 function coverSvg() {
   return `
-  <svg viewBox="0 0 360 340" xmlns="http://www.w3.org/2000/svg">
+  <svg viewBox="0 0 360 340" xmlns="http://w3.org">
     <path d="M45 60 Q90 90 70 135 T115 195" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="6 7" stroke-linecap="round" opacity=".75"/>
     <path d="M295 35 Q325 55 315 85" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="6 7" stroke-linecap="round" opacity=".75"/>
     <rect x="115" y="14" width="28" height="28" rx="4" fill="none" stroke="#fff" stroke-width="3" transform="rotate(-12 129 28)" opacity=".7"/>
@@ -412,6 +454,21 @@ function renderExercise() {
         </div>
       `;
     }
+  } else if (task.type === 'quiz') {
+    const isWide = task.options.some(o => String(o).length > 5);
+    box.innerHTML = `
+      <div class="progress-dots">${dots}</div>
+      <div class="exercise">
+        <div class="quiz-question">${task.question}</div>
+        <div class="choice-grid ${isWide ? 'wide' : ''}">
+          ${task.options.map((opt, i) => `
+            <button class="choice-btn" data-index="${i}">${opt}</button>
+          `).join('')}
+        </div>
+        <div class="feedback" id="feedback"></div>
+        <div class="actions" id="next-actions"></div>
+      </div>
+    `;
   } else {
     const isWide = task.options.some(o => String(o).length > 5);
     box.innerHTML = `
@@ -449,7 +506,7 @@ function renderExercise() {
 document.addEventListener('keydown', (e) => {
   if (state.view !== 'exercise' || state.checked) return;
   const task = state.tasks[state.taskIndex];
-  if (!task || task.type !== 'choice') return;
+  if (!task || (task.type !== 'choice' && task.type !== 'quiz')) return;
   const idx = Number(e.key) - 1;
   if (idx >= 0 && idx < task.options.length) {
     const btn = pageInner.querySelector(`.choice-btn[data-index="${idx}"]`);
