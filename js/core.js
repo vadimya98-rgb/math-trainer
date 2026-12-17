@@ -66,8 +66,12 @@ function playWrong() {
   osc.start(now); osc.stop(now + 0.44);
 }
 
-// ---------- Сборка предметов из файлов ----------
-const SUBJECTS = [window.MATH_SUBJECT, window.RUSSIAN_SUBJECT].filter(Boolean);
+// ---------- Автосбор предметов из файлов ----------
+// Любой глобальный объект *_SUBJECT попадёт в меню
+const SUBJECTS = Object.keys(window)
+  .filter(k => k.endsWith('_SUBJECT'))
+  .map(k => window[k])
+  .filter(s => s && s.id && s.topics);
 
 const TOPICS_BY_SUBJECT = {};
 SUBJECTS.forEach(subj => {
@@ -177,7 +181,7 @@ function renderCover() {
       <div class="cover-grade">1–5 класс</div>
       <div class="cover-title">Тетрадь-тренажёр</div>
       <div class="cover-divider"></div>
-      <div class="cover-subtitle">Математика и русский язык<br>для начальной школы</div>
+      <div class="cover-subtitle">Математика, русский язык<br>и окружающий мир</div>
     </div>
     <div class="cover-art">${coverSvg()}</div>
     <button class="open-btn" id="open-btn">Открыть тетрадь <span>→</span></button>
@@ -422,6 +426,21 @@ function renderExercise() {
         </div>
       `;
     }
+  } else if (task.type === 'quiz') {
+    const isWide = task.options.some(o => String(o).length > 5);
+    box.innerHTML = `
+      <div class="progress-dots">${dots}</div>
+      <div class="exercise">
+        <div class="quiz-question">${task.question}</div>
+        <div class="choice-grid ${isWide ? 'wide' : ''}">
+          ${task.options.map((opt, i) => `
+            <button class="choice-btn" data-index="${i}">${opt}</button>
+          `).join('')}
+        </div>
+        <div class="feedback" id="feedback"></div>
+        <div class="actions" id="next-actions"></div>
+      </div>
+    `;
   } else {
     const isWide = task.options.some(o => String(o).length > 5);
     box.innerHTML = `
@@ -459,7 +478,7 @@ function renderExercise() {
 document.addEventListener('keydown', (e) => {
   if (state.view !== 'exercise' || state.checked) return;
   const task = state.tasks[state.taskIndex];
-  if (!task || task.type !== 'choice') return;
+  if (!task || (task.type !== 'choice' && task.type !== 'quiz')) return;
   const idx = Number(e.key) - 1;
   if (idx >= 0 && idx < task.options.length) {
     const btn = pageInner.querySelector(`.choice-btn[data-index="${idx}"]`);
